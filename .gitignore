@@ -6,7 +6,8 @@ frontend/node_modules
 backend/.env
 frontend/.env
 
-backend/uploads/
+backend/uploads/assignments/*
+!backend/uploads/assignments/.gitkeep
 
 # Vite build
 frontend/dist
