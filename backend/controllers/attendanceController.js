@@ -507,12 +507,22 @@ export const getStudentSubjectAttendanceReport = async (req, res) => {
     }
 
     // Get subjects assigned to logged-in teacher
-    const teacherSubjects = await Subject.find({
-      teacherId: req.user.id,
-      schoolId: req.user.schoolId,
-    });
+    let subjectIds = [];
 
-    const subjectIds = teacherSubjects.map((subject) => subject._id);
+    if (req.user.role === "teacher") {
+      const teacherSubjects = await Subject.find({
+        teacherId: req.user.id,
+        schoolId: req.user.schoolId,
+      });
+
+      subjectIds = teacherSubjects.map((subject) => subject._id);
+    } else if (req.user.role === "admin") {
+      const allSubjects = await Subject.find({
+        schoolId: req.user.schoolId,
+      });
+
+      subjectIds = allSubjects.map((subject) => subject._id);
+    }
 
     // Student attendance only for teacher's subjects
     const attendance = await Attendance.find({
