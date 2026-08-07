@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
+import { Award, BarChart3, BookOpenText, Users } from "lucide-react";
 import Sidebar from "../components/layout/Sidebar";
 import Navbar from "../components/layout/Navbar";
+import DashboardCard from "../components/cards/DashboardCard";
+import ModulePageHeader from "../components/layout/ModulePageHeader";
 
 const StudentDashboard = () => {
   const user = JSON.parse(localStorage.getItem("user"));
@@ -18,7 +21,7 @@ const StudentDashboard = () => {
       const token = localStorage.getItem("token");
 
       const res = await axios.get(
-        "http://localhost:5000/api/dashboard/student",
+        "/api/dashboard/student",
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -36,40 +39,57 @@ const StudentDashboard = () => {
     fetchDashboard();
   }, []);
 
+  const cards = [
+    { title: "My Subjects", count: stats.subjects || 0 },
+    { title: "Attendance", count: `${stats.attendance || 0}%` },
+    { title: "Issued Books", count: stats.books || 0 },
+    { title: "Grade", count: stats.grade || "-" },
+  ];
+
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-screen bg-slate-100">
       <Sidebar />
 
       <div className="flex-1">
         <Navbar />
 
-        <div className="p-6">
-          <h1 className="text-2xl font-bold mb-6">Welcome {user?.name}</h1>
+        <main className="bg-[linear-gradient(180deg,#f8fafc_0%,#f1f5f9_100%)] p-4 md:p-6 lg:p-8">
+          <ModulePageHeader
+            eyebrow="My Overview"
+            title="Student Dashboard"
+            subtitle="Track your courses, attendance, issued books, and grades in one view."
+            icon={BarChart3}
+            badgeLabel="Student portal"
+            badgeIcon={Award}
+          />
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white shadow rounded-lg p-5">
-              <h2 className="text-gray-500">My Subjects</h2>
-              <p className="text-3xl font-bold">{stats.subjects}</p>
+          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
+            <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+              <div>
+                <p className="text-sm uppercase tracking-[0.24em] text-slate-400">
+                  Welcome back
+                </p>
+                <h2 className="mt-2 text-3xl font-semibold text-slate-900">
+                  {user?.name}
+                </h2>
+              </div>
+              <div className="space-y-1 text-right">
+                <p className="text-sm text-slate-500">Role</p>
+                <p className="text-lg font-semibold text-slate-900">Student</p>
+              </div>
             </div>
+          </section>
 
-            <div className="bg-white shadow rounded-lg p-5">
-              <h2 className="text-gray-500">Attendance</h2>
-              <p className="text-3xl font-bold text-green-600">
-                {stats.attendance}%
-              </p>
-            </div>
-
-            <div className="bg-white shadow rounded-lg p-5">
-              <h2 className="text-gray-500">Issued Books</h2>
-              <p className="text-3xl font-bold">{stats.books}</p>
-            </div>
-
-            <div className="bg-white shadow rounded-lg p-5">
-              <h2 className="text-gray-500">Grade</h2>
-              <p className="text-3xl font-bold text-blue-600">{stats.grade}</p>
-            </div>
-          </div>
-        </div>
+          <section className="mt-6 grid gap-6 lg:grid-cols-4">
+            {cards.map((metric) => (
+              <DashboardCard
+                key={metric.title}
+                title={metric.title}
+                count={metric.count}
+              />
+            ))}
+          </section>
+        </main>
       </div>
     </div>
   );

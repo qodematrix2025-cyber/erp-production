@@ -16,7 +16,7 @@ export const getAdminDashboard = async (req, res) => {
       role: "student",
       schoolId: req.user.schoolId,
     });
-    console.log("Students:", totalStudents);
+    
 
     // Total Teachers
     const totalTeachers = await User.countDocuments({

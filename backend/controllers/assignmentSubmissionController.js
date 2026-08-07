@@ -225,7 +225,7 @@ export const getParentAssignmentSubmissions = async (req, res) => {
       .populate("subjectId", "subjectName")
       .populate("teacherId", "name");
 
-    // Find child's submissions
+    
     // Find child's submissions
     const submissions = await AssignmentSubmission.find({
       studentId: student._id,

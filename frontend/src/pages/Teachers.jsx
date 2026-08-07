@@ -1,7 +1,18 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
+import {
+  GraduationCap,
+  PlusCircle,
+  PencilLine,
+  Search,
+  Trash2,
+  Users,
+  LockKeyhole,
+} from "lucide-react";
 import Sidebar from "../components/layout/Sidebar";
 import Navbar from "../components/layout/Navbar";
+import ModulePageHeader from "../components/layout/ModulePageHeader";
+import ResetPasswordModal from "../components/profile/ResetPasswordModal";
 
 const Teachers = () => {
   const [name, setName] = useState("");
@@ -10,13 +21,15 @@ const Teachers = () => {
   const [teachers, setTeachers] = useState([]);
   const [editingTeacherId, setEditingTeacherId] = useState(null);
   const [searchTeacher, setSearchTeacher] = useState("");
+  const [showResetModal, setShowResetModal] = useState(false);
+  const [selectedTeacher, setSelectedTeacher] = useState(null);
 
   const handleCreateTeacher = async () => {
     try {
       const token = localStorage.getItem("token");
 
-      const response = await axios.post(
-        "http://localhost:5000/api/auth/create-teacher",
+      await axios.post(
+        "/api/auth/create-teacher",
         {
           name,
           email,
@@ -29,10 +42,7 @@ const Teachers = () => {
         },
       );
 
-      console.log(response.data);
-
       fetchTeachers();
-
       setName("");
       setEmail("");
       setPassword("");
@@ -46,7 +56,7 @@ const Teachers = () => {
       const token = localStorage.getItem("token");
 
       const response = await axios.get(
-        "http://localhost:5000/api/auth/teachers",
+        "/api/auth/teachers",
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -71,7 +81,7 @@ const Teachers = () => {
       const token = localStorage.getItem("token");
 
       await axios.put(
-        `http://localhost:5000/api/auth/teacher/${editingTeacherId}`,
+        `/api/auth/teacher/${editingTeacherId}`,
         {
           name,
           email,
@@ -84,7 +94,6 @@ const Teachers = () => {
       );
 
       fetchTeachers();
-
       setEditingTeacherId(null);
       setName("");
       setEmail("");
@@ -98,7 +107,7 @@ const Teachers = () => {
     try {
       const token = localStorage.getItem("token");
 
-      await axios.delete(`http://localhost:5000/api/auth/teacher/${id}`, {
+      await axios.delete(`/api/auth/teacher/${id}`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -117,99 +126,208 @@ const Teachers = () => {
   const filteredTeachers = teachers.filter((teacher) =>
     teacher.name.toLowerCase().includes(searchTeacher.toLowerCase()),
   );
+
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-screen bg-slate-100">
       <Sidebar />
 
       <div className="flex-1">
         <Navbar />
-        <div className="p-6">
-          <h1 className="text-2xl font-bold mb-6">Teacher Management</h1>
 
-          <form className="bg-white p-6 rounded-lg shadow">
-            <div className="mb-4">
-              <label>Teacher Name</label>
-              <input
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="w-full border p-2 rounded"
-              />
-            </div>
+        <main className="bg-[linear-gradient(180deg,#f8fafc_0%,#f1f5f9_100%)] p-4 md:p-6 lg:p-8">
+          <ModulePageHeader
+            eyebrow="Faculty"
+            title="Teacher Management"
+            subtitle="Create, update and manage teacher profiles from a unified school ERP interface."
+            icon={GraduationCap}
+            badgeLabel="Staff"
+            badgeIcon={Users}
+          />
 
-            <div className="mb-4">
-              <label>Email</label>
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full border p-2 rounded"
-              />
-            </div>
+          <section className="grid gap-6 xl:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)] md:p-6">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-white">
+                  <GraduationCap size={18} />
+                </div>
 
-            <div className="mb-4">
-              <label>Password</label>
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full border p-2 rounded"
-              />
-            </div>
-
-            <button
-              type="button"
-              onClick={
-                editingTeacherId ? handleUpdateTeacher : handleCreateTeacher
-              }
-              className="bg-indigo-600 text-white px-4 py-2 rounded"
-            >
-              {editingTeacherId ? "Update Teacher" : "Create Teacher"}
-            </button>
-          </form>
-
-          <div className="mt-6">
-
-            <div className="flex justify-end mb-4">
-  <input
-    type="text"
-    placeholder="Search Teacher..."
-    value={searchTeacher}
-    onChange={(e) => setSearchTeacher(e.target.value)}
-    className="border rounded-lg p-2 w-72"
-  />
-</div>
-
-            <h2 className="text-xl font-bold mb-4">All Teachers</h2>
-
-            {filteredTeachers.map((teacher) => (
-              <div
-                key={teacher._id}
-                className="bg-white p-4 rounded shadow mb-3"
-              >
-                <h3 className="font-bold">{teacher.name}</h3>
-
-                <p>{teacher.email}</p>
-
-                <p>{teacher.role}</p>
-
-                <button
-                  onClick={() => handleEditTeacher(teacher)}
-                  className="bg-yellow-500 text-white px-3 py-1 rounded mt-2 mr-2"
-                >
-                  Edit
-                </button>
-
-                <button
-                  onClick={() => handleDeleteTeacher(teacher._id)}
-                  className="bg-red-500 text-white px-3 py-1 rounded mt-2"
-                >
-                  Delete
-                </button>
+                <div>
+                  <h2 className="text-lg font-semibold text-slate-900">
+                    {editingTeacherId ? "Update Teacher" : "Add New Teacher"}
+                  </h2>
+                  <p className="text-sm text-slate-500">
+                    {editingTeacherId
+                      ? "Edit teacher details and save changes."
+                      : "Add a profile for a new teacher account."}
+                  </p>
+                </div>
               </div>
-            ))}
-          </div>
-        </div>
+
+              <div className="mt-5 grid gap-4">
+                <label className="grid gap-2 text-sm font-medium text-slate-700">
+                  Teacher Name
+                  <input
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 outline-none transition duration-200 focus:border-slate-300 focus:bg-white focus:ring-4 focus:ring-slate-200"
+                    placeholder="Enter teacher name"
+                  />
+                </label>
+
+                <label className="grid gap-2 text-sm font-medium text-slate-700">
+                  Email Address
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 outline-none transition duration-200 focus:border-slate-300 focus:bg-white focus:ring-4 focus:ring-slate-200"
+                    placeholder="Enter teacher email"
+                  />
+                </label>
+
+                <label className="grid gap-2 text-sm font-medium text-slate-700">
+                  Password
+                  <input
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 outline-none transition duration-200 focus:border-slate-300 focus:bg-white focus:ring-4 focus:ring-slate-200"
+                    placeholder="Enter password"
+                  />
+                </label>
+
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={
+                      editingTeacherId
+                        ? handleUpdateTeacher
+                        : handleCreateTeacher
+                    }
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-[0_12px_24px_-14px_rgba(15,23,42,0.8)] transition duration-200 hover:-translate-y-0.5 hover:bg-slate-800"
+                  >
+                    <PlusCircle size={16} />
+                    {editingTeacherId ? "Update Teacher" : "Create Teacher"}
+                  </button>
+
+                  {editingTeacherId ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingTeacherId(null);
+                        setName("");
+                        setEmail("");
+                        setPassword("");
+                      }}
+                      className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:bg-slate-50"
+                    >
+                      Cancel
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)] md:p-6">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h2 className="text-lg font-semibold text-slate-900">
+                    All Teachers
+                  </h2>
+                  <p className="text-sm text-slate-500">
+                    Search, review and manage teacher profiles.
+                  </p>
+                </div>
+
+                <div className="relative w-full sm:max-w-xs">
+                  <Search
+                    size={16}
+                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Search teachers..."
+                    value={searchTeacher}
+                    onChange={(e) => setSearchTeacher(e.target.value)}
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-3 text-sm text-slate-700 outline-none transition duration-200 focus:border-slate-300 focus:bg-white focus:ring-4 focus:ring-slate-200"
+                  />
+                </div>
+              </div>
+
+              {filteredTeachers.length > 0 ? (
+                <div className="mt-5 grid gap-3">
+                  {filteredTeachers.map((teacher) => (
+                    <div
+                      key={teacher._id}
+                      className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 md:flex-row md:items-center md:justify-between"
+                    >
+                      <div>
+                        <h3 className="text-base font-semibold text-slate-900">
+                          {teacher.name}
+                        </h3>
+                        <p className="text-sm text-slate-500">
+                          {teacher.email}
+                        </p>
+                        <p className="text-sm text-slate-500">{teacher.role}</p>
+                      </div>
+
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          onClick={() => handleEditTeacher(teacher)}
+                          className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-3 py-2 text-xs font-semibold text-white transition duration-200 hover:-translate-y-0.5 hover:bg-amber-600"
+                        >
+                          <PencilLine size={14} />
+                          Edit
+                        </button>
+
+                        <button
+                          onClick={() => {
+                            setSelectedTeacher(teacher);
+                            setShowResetModal(true);
+                          }}
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3 py-2 text-xs font-semibold text-white transition duration-200 hover:-translate-y-0.5 hover:bg-blue-700"
+                        >
+                          <LockKeyhole size={14} />
+                          Reset Password
+                        </button>
+
+                        <button
+                          onClick={() => handleDeleteTeacher(teacher._id)}
+                          className="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-3 py-2 text-xs font-semibold text-white transition duration-200 hover:-translate-y-0.5 hover:bg-rose-700"
+                        >
+                          <Trash2 size={14} />
+                          Delete
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="mt-5 px-4 py-10 text-center">
+                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-500">
+                    <Users size={18} />
+                  </div>
+                  <h3 className="mt-4 text-lg font-semibold text-slate-700">
+                    No teachers found
+                  </h3>
+                  <p className="mt-1 text-sm text-slate-500">
+                    Add a teacher profile or refine the search query.
+                  </p>
+                </div>
+              )}
+            </div>
+          </section>
+        </main>
+        <ResetPasswordModal
+          isOpen={showResetModal}
+          onClose={() => {
+            setShowResetModal(false);
+            setSelectedTeacher(null);
+          }}
+          userId={selectedTeacher?._id}
+          userName={selectedTeacher?.name}
+        />
       </div>
     </div>
   );

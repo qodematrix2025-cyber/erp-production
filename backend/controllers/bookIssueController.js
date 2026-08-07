@@ -146,11 +146,24 @@ export const getAllIssuedBooks = async (req, res) => {
 
     const today = new Date();
 
-    const updatedIssues = issues.map((issue) => ({
-      ...issue.toObject(),
-      overdue:
-        issue.status === "issued" && issue.dueDate && issue.dueDate < today,
-    }));
+    const updatedIssues = issues.map((issue) => {
+      let currentFine = issue.fineAmount;
+
+      if (issue.status === "issued" && issue.dueDate && issue.dueDate < today) {
+        const overdueDays = Math.ceil(
+          (today - issue.dueDate) / (1000 * 60 * 60 * 24),
+        );
+
+        currentFine = overdueDays * 10;
+      }
+
+      return {
+        ...issue.toObject(),
+        overdue:
+          issue.status === "issued" && issue.dueDate && issue.dueDate < today,
+        currentFine,
+      };
+    });
 
     res.status(200).json({
       message: "Issued books fetched successfully",
@@ -169,9 +182,28 @@ export const getMyIssuedBooks = async (req, res) => {
       studentId: req.user.id,
     }).populate("bookId", "title author isbn");
 
+    const today = new Date();
+
+    const updatedIssues = issues.map((issue) => {
+      let currentFine = issue.fineAmount;
+
+      if (issue.status === "issued" && issue.dueDate && issue.dueDate < today) {
+        const overdueDays = Math.ceil(
+          (today - issue.dueDate) / (1000 * 60 * 60 * 24),
+        );
+
+        currentFine = overdueDays * 10;
+      }
+
+      return {
+        ...issue.toObject(),
+        currentFine,
+      };
+    });
+
     res.status(200).json({
       message: "My issued books fetched successfully",
-      issues,
+      issues: updatedIssues,
     });
   } catch (error) {
     res.status(500).json({
@@ -222,9 +254,28 @@ export const getPendingBooks = async (req, res) => {
       .populate("studentId", "name")
       .populate("bookId", "title author");
 
+    const today = new Date();
+
+    const updatedPendingBooks = pendingBooks.map((issue) => {
+      let currentFine = 0;
+
+      if (issue.dueDate && issue.dueDate < today) {
+        const overdueDays = Math.ceil(
+          (today - issue.dueDate) / (1000 * 60 * 60 * 24),
+        );
+
+        currentFine = overdueDays * 10;
+      }
+
+      return {
+        ...issue.toObject(),
+        currentFine,
+      };
+    });
+
     res.status(200).json({
       success: true,
-      pendingBooks,
+      pendingBooks: updatedPendingBooks,
     });
   } catch (error) {
     res.status(500).json({
@@ -255,10 +306,28 @@ export const getBookHistory = async (req, res) => {
 
     if (req.query.classId) {
       history = history.filter(
-        (item) =>
-          item.studentId?.classId?.toString() === req.query.classId
+        (item) => item.studentId?.classId?.toString() === req.query.classId,
       );
     }
+
+    const today = new Date();
+
+    history = history.map((issue) => {
+      let currentFine = issue.fineAmount;
+
+      if (issue.status === "issued" && issue.dueDate && issue.dueDate < today) {
+        const overdueDays = Math.ceil(
+          (today - issue.dueDate) / (1000 * 60 * 60 * 24),
+        );
+
+        currentFine = overdueDays * 10;
+      }
+
+      return {
+        ...issue.toObject(),
+        currentFine,
+      };
+    });
 
     res.status(200).json({
       success: true,

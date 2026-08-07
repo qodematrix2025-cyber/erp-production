@@ -1,7 +1,9 @@
-import { useState, useEffect } from "react";
+﻿import { useState, useEffect } from "react";
 import axios from "axios";
+import { BookOpenText, GraduationCap, Search, Wallet } from "lucide-react";
 import Sidebar from "../components/layout/Sidebar";
 import Navbar from "../components/layout/Navbar";
+import ModulePageHeader from "../components/layout/ModulePageHeader";
 
 const BookHistory = () => {
   const [history, setHistory] = useState([]);
@@ -18,7 +20,7 @@ const BookHistory = () => {
       const token = localStorage.getItem("token");
 
       const res = await axios.get(
-        "http://localhost:5000/api/book-issues/history",
+        "/api/book-issues/history",
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -41,7 +43,7 @@ const BookHistory = () => {
     try {
       const token = localStorage.getItem("token");
 
-      const res = await axios.get("http://localhost:5000/api/classes/classes", {
+      const res = await axios.get("/api/classes/classes", {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -58,7 +60,7 @@ const BookHistory = () => {
       const token = localStorage.getItem("token");
 
       const res = await axios.get(
-        `http://localhost:5000/api/auth/students/class/${classId}`,
+        `/api/auth/students/class/${classId}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -72,24 +74,64 @@ const BookHistory = () => {
     }
   };
 
+  const markFinePaid = async (issueId) => {
+    try {
+      const token = localStorage.getItem("token");
+
+      await axios.put(
+        `/api/book-issues/fine-paid/${issueId}`,
+        {},
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      );
+
+      fetchHistory();
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
   useEffect(() => {
     fetchClasses();
     fetchHistory();
   }, []);
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-screen bg-slate-100">
       <Sidebar />
 
       <div className="flex-1">
         <Navbar />
 
-        <div className="p-6">
-          <h1 className="text-2xl font-bold mb-6">Book History</h1>
+        <main className="bg-[linear-gradient(180deg,#f8fafc_0%,#f1f5f9_100%)] p-4 md:p-6 lg:p-8">
+          <ModulePageHeader
+            eyebrow="Library"
+            title="Book History"
+            subtitle="View all issued and returned books, manage fines, and track library transactions."
+            icon={BookOpenText}
+            badgeLabel="History ledger"
+          />
 
-          <div className="bg-white rounded-lg shadow p-6 mb-6">
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-              {/* Class */}
+          <section className="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)] md:p-6">
+            <div className="mb-4 flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-white">
+                <GraduationCap size={18} />
+              </div>
+
+              <div>
+                <h2 className="text-lg font-semibold text-slate-900">
+                  Filter Ledger
+                </h2>
+                <p className="text-sm text-slate-500">
+                  Filter library records by class, student, and issue status.
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
               <select
                 value={selectedClass}
                 onChange={(e) => {
@@ -97,7 +139,7 @@ const BookHistory = () => {
                   setSelectedStudent("");
                   fetchStudents(e.target.value);
                 }}
-                className="border rounded-lg p-3"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition duration-200 focus:border-slate-300 focus:bg-white focus:ring-4 focus:ring-slate-200"
               >
                 <option value="">All Classes</option>
 
@@ -108,12 +150,11 @@ const BookHistory = () => {
                 ))}
               </select>
 
-              {/* Student */}
               <select
                 value={selectedStudent}
                 onChange={(e) => setSelectedStudent(e.target.value)}
                 disabled={!selectedClass}
-                className="border rounded-lg p-3 disabled:bg-gray-100"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition duration-200 focus:border-slate-300 focus:bg-white focus:ring-4 focus:ring-slate-200 disabled:cursor-not-allowed disabled:bg-slate-100"
               >
                 <option value="">
                   {selectedClass ? "All Students" : "Select Class First"}
@@ -126,130 +167,171 @@ const BookHistory = () => {
                 ))}
               </select>
 
-              {/* Status */}
               <select
                 value={selectedStatus}
                 onChange={(e) => setSelectedStatus(e.target.value)}
-                className="border rounded-lg p-3"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition duration-200 focus:border-slate-300 focus:bg-white focus:ring-4 focus:ring-slate-200"
               >
                 <option value="">All Status</option>
                 <option value="issued">Issued</option>
                 <option value="returned">Returned</option>
               </select>
 
-              {/* Search */}
               <button
                 onClick={fetchHistory}
-                className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-[0_12px_24px_-14px_rgba(15,23,42,0.8)] transition duration-200 hover:-translate-y-0.5 hover:bg-slate-800"
               >
+                <Search size={16} />
                 Search
               </button>
             </div>
-          </div>
+          </section>
 
           {history.length === 0 ? (
-            <div className="bg-white p-6 rounded shadow text-center">
-              <h2 className="text-xl font-semibold text-gray-600">
+            <section className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-4 py-10 text-center">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-slate-500 shadow-sm">
+                <BookOpenText size={18} />
+              </div>
+              <h2 className="mt-4 text-lg font-semibold text-slate-700">
                 No Book History Found
               </h2>
-            </div>
+              <p className="mt-1 text-sm text-slate-500">
+                Adjust the filters to load the relevant library history.
+              </p>
+            </section>
           ) : (
-            <div className="overflow-x-auto bg-white rounded shadow">
-              <table className="min-w-full">
-                <thead className="bg-gray-100">
-                  <tr>
-                    <th className="px-4 py-3 text-left">Book</th>
-                    <th className="px-4 py-3 text-left">Student</th>
-                    <th className="px-4 py-3 text-left">Status</th>
-                    <th className="px-4 py-3 text-left">Issue Date</th>
-                    <th className="px-4 py-3 text-left">Due Date</th>
-                    <th className="px-4 py-3 text-left">Return Date</th>
-                    <th className="px-4 py-3 text-left">Fine</th>
-                    <th className="px-4 py-3 text-left">Fine Status</th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {history.map((issue) => (
-                    <tr key={issue._id} className="border-t hover:bg-gray-50">
-                      <td className="px-4 py-3">{issue.bookId?.title}</td>
-
-                      <td className="px-4 py-3">
-                        <div className="font-medium">
-                          {issue.studentId?.name}
-                        </div>
-
-                        <div className="text-sm text-gray-500">
-                          {issue.studentId?.email}
-                        </div>
-                      </td>
-
-                      <td className="px-4 py-3">
-                        {issue.status === "issued" ? (
-                          <span className="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-sm font-semibold">
-                            Issued
-                          </span>
-                        ) : (
-                          <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-semibold">
-                            Returned
-                          </span>
-                        )}
-                      </td>
-
-                      <td className="px-4 py-3">
-                        {new Date(issue.issueDate).toLocaleDateString("en-IN")}
-                      </td>
-
-                      <td className="px-4 py-3">
-                        {issue.dueDate
-                          ? new Date(issue.dueDate).toLocaleDateString("en-IN")
-                          : "-"}
-                      </td>
-
-                      <td className="px-4 py-3">
-                        {issue.returnDate
-                          ? new Date(issue.returnDate).toLocaleDateString(
-                              "en-IN",
-                            )
-                          : "-"}
-                      </td>
-
-                      <td className="px-4 py-3">
-                        {issue.fineAmount > 0 ? (
-                          <span className="text-red-600 font-semibold">
-                            ₹{issue.fineAmount}
-                          </span>
-                        ) : (
-                          <span className="text-green-600 font-semibold">
-                            ₹0
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-4 py-3">
-                        {issue.fineAmount === 0 ? (
-                          <span className="text-gray-600 font-semibold">
-                            No Fine
-                          </span>
-                        ) : issue.finePaid ? (
-                          <span className="text-green-600 font-semibold">
-                            Paid
-                          </span>
-                        ) : (
-                          <span className="text-red-600 font-semibold">
-                            Pending
-                          </span>
-                        )}
-                      </td>
+            <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
+              <div className="overflow-x-auto">
+                <table className="min-w-full text-left text-sm">
+                  <thead className="bg-slate-50 text-slate-600">
+                    <tr>
+                      <th className="px-4 py-3 font-semibold">Book</th>
+                      <th className="px-4 py-3 font-semibold">Student</th>
+                      <th className="px-4 py-3 font-semibold">Status</th>
+                      <th className="px-4 py-3 font-semibold">Issue Date</th>
+                      <th className="px-4 py-3 font-semibold">Due Date</th>
+                      <th className="px-4 py-3 font-semibold">Return Date</th>
+                      <th className="px-4 py-3 font-semibold">Fine</th>
+                      <th className="px-4 py-3 font-semibold">Fine Status</th>
+                      <th className="px-4 py-3 font-semibold">Action</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+
+                  <tbody className="divide-y divide-slate-200 bg-white">
+                    {history.map((issue) => (
+                      <tr
+                        key={issue._id}
+                        className="transition duration-200 hover:bg-slate-50/80"
+                      >
+                        <td className="px-4 py-3 font-medium text-slate-800">
+                          {issue.bookId?.title}
+                        </td>
+
+                        <td className="px-4 py-3">
+                          <div className="font-semibold text-slate-800">
+                            {issue.studentId?.name}
+                          </div>
+
+                          <div className="mt-1 text-xs text-slate-500">
+                            {issue.studentId?.email}
+                          </div>
+                        </td>
+
+                        <td className="px-4 py-3">
+                          {issue.status === "issued" ? (
+                            <span className="inline-flex items-center rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700">
+                              Issued
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+                              Returned
+                            </span>
+                          )}
+                        </td>
+
+                        <td className="px-4 py-3 text-slate-600">
+                          {new Date(issue.issueDate).toLocaleDateString(
+                            "en-IN",
+                          )}
+                        </td>
+
+                        <td className="px-4 py-3 text-slate-600">
+                          {issue.dueDate
+                            ? new Date(issue.dueDate).toLocaleDateString(
+                                "en-IN",
+                              )
+                            : "-"}
+                        </td>
+
+                        <td className="px-4 py-3 text-slate-600">
+                          {issue.returnDate
+                            ? new Date(issue.returnDate).toLocaleDateString(
+                                "en-IN",
+                              )
+                            : "-"}
+                        </td>
+
+                        <td className="px-4 py-3">
+                          {issue.currentFine > 0 ? (
+                            <span className="inline-flex rounded-full bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-700">
+                              Rupe{issue.currentFine}
+                            </span>
+                          ) : (
+                            <span className="inline-flex rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+                              â‚¹0
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-4 py-3">
+                          {issue.currentFine === 0 ? (
+                            <span className="inline-flex rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
+                              No Fine
+                            </span>
+                          ) : issue.finePaid ? (
+                            <span className="inline-flex rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+                              Paid
+                            </span>
+                          ) : (
+                            <span className="inline-flex rounded-full bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-700">
+                              Pending
+                            </span>
+                          )}
+                        </td>
+                       <td className="px-4 py-3">
+  {issue.status === "returned" ? (
+    issue.currentFine > 0 ? (
+      issue.finePaid ? (
+        <span className="inline-flex items-center rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+          âœ" Paid
+        </span>
+      ) : (
+        <button
+          onClick={() => markFinePaid(issue._id)}
+          className="inline-flex items-center gap-2 rounded-xl bg-sky-600 px-3 py-2 text-xs font-semibold text-white transition duration-200 hover:bg-sky-700"
+        >
+          <Wallet size={14} />
+          Mark Fine Paid
+        </button>
+      )
+    ) : (
+      <span className="text-slate-400">â€"</span>
+    )
+  ) : (
+    <span className="text-slate-400">â€"</span>
+  )}
+</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
           )}
-        </div>
+        </main>
       </div>
     </div>
   );
 };
 
 export default BookHistory;
+

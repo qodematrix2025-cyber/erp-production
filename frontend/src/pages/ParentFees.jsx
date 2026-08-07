@@ -1,10 +1,14 @@
-import { useEffect, useState } from "react";
+import {useEffect, useState} from "react";
 import axios from "axios";
+import { useNotification } from "../components/layout/NotificationProvider";
+import { CreditCard, Wallet, CheckCircle2, ShieldCheck } from "lucide-react";
 import Sidebar from "../components/layout/Sidebar";
 import Navbar from "../components/layout/Navbar";
+import ModulePageHeader from "../components/layout/ModulePageHeader";
 
 const ParentFees = () => {
   const [fees, setFees] = useState([]);
+  const { showToast, confirmAction } = useNotification();
   const [totalFees, setTotalFees] = useState(0);
   const [paidFees, setPaidFees] = useState(0);
   const [pendingFees, setPendingFees] = useState(0);
@@ -13,15 +17,12 @@ const ParentFees = () => {
   const fetchFees = async () => {
     try {
       const token = localStorage.getItem("token");
-
-      const res = await axios.get("http://localhost:5000/api/parents/fees", {
+      const res = await axios.get("/api/parents/fees", {
         headers: {
           Authorization: `Bearer ${token}`,
         },
       });
-
       setFees(res.data.fees);
-
       setTotalFees(res.data.totalFees);
       setPaidFees(res.data.paidFees);
       setPendingFees(res.data.pendingFees);
@@ -34,22 +35,15 @@ const ParentFees = () => {
   const handlePayFees = async (feeId) => {
     try {
       const token = localStorage.getItem("token");
-
-      const res = await axios.put(
-        `http://localhost:5000/api/fees/parent/pay/${feeId}`,
-        {},
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+      const res = await axios.put(`/api/fees/parent/pay/${feeId}`, {}, {
+        headers: {
+          Authorization: `Bearer ${token}`,
         },
-      );
-
-      alert(res.data.message);
-
+      });
+      showToast(res.data.message, "error");
       fetchFees();
     } catch (error) {
-      alert(error.response?.data?.message);
+      showToast(error.response?.data?.message, "error");
     }
   };
 
@@ -58,134 +52,90 @@ const ParentFees = () => {
   }, []);
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-screen bg-slate-100">
       <Sidebar />
-
       <div className="flex-1">
         <Navbar />
+        <main className="bg-[linear-gradient(180deg,#f8fafc_0%,#f1f5f9_100%)] p-4 md:p-6 lg:p-8">
+          <ModulePageHeader
+            eyebrow="Finance"
+            title="Child Fees"
+            subtitle="Track your child's fee status, payments, and outstanding dues in one place."
+            icon={Wallet}
+            badgeLabel="Fee summary"
+            badgeIcon={CreditCard}
+          />
 
-        <div className="p-6">
-          <h1 className="text-3xl font-bold mb-6">Child Fees</h1>
-
-          {/* Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-            <div className="bg-white p-5 rounded-lg shadow">
-              <h3 className="text-gray-500">Total Fees</h3>
-              <p className="text-3xl font-bold">₹{totalFees}</p>
+          <section className="mt-6 grid gap-6 xl:grid-cols-4">
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
+              <p className="text-xs uppercase tracking-[0.24em] text-slate-400">Total Fees</p>
+              <p className="mt-3 text-3xl font-semibold text-slate-900">?{totalFees}</p>
             </div>
-
-            <div className="bg-white p-5 rounded-lg shadow">
-              <h3 className="text-gray-500">Paid Fees</h3>
-              <p className="text-3xl font-bold text-green-600">₹{paidFees}</p>
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
+              <p className="text-xs uppercase tracking-[0.24em] text-slate-400">Paid Fees</p>
+              <p className="mt-3 text-3xl font-semibold text-emerald-700">?{paidFees}</p>
             </div>
-
-            <div className="bg-white p-5 rounded-lg shadow">
-              <h3 className="text-gray-500">Pending Fees</h3>
-              <p className="text-3xl font-bold text-red-600">₹{pendingFees}</p>
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
+              <p className="text-xs uppercase tracking-[0.24em] text-slate-400">Pending Fees</p>
+              <p className="mt-3 text-3xl font-semibold text-rose-600">?{pendingFees}</p>
             </div>
-
-            <div className="bg-white p-5 rounded-lg shadow">
-              <h3 className="text-gray-500">Payment Status</h3>
-
-              <p
-                className={`text-2xl font-bold mt-2 ${
-                  paymentStatus === "Fully Paid"
-                    ? "text-green-600"
-                    : paymentStatus === "Partially Paid"
-                      ? "text-yellow-600"
-                      : "text-red-600"
-                }`}
-              >
-                {paymentStatus}
-              </p>
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
+              <p className="text-xs uppercase tracking-[0.24em] text-slate-400">Payment Status</p>
+              <p className={`mt-3 text-3xl font-semibold ${paymentStatus === "Fully Paid" ? "text-emerald-700" : paymentStatus === "Partially Paid" ? "text-amber-700" : "text-rose-600"}`}>{paymentStatus}</p>
             </div>
-          </div>
+          </section>
 
-          {/* Table */}
-          <div className="bg-white rounded-lg shadow overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr className="bg-gray-100">
-                  <th className="p-3 text-center">Fee Month</th>
-                  <th className="p-3 text-center">Amount</th>
-                  <th className="p-3 text-center">Due Date</th>
-                  <th className="p-3 text-center">Status</th>
-                  <th className="p-3 text-center">Payment Date</th>
-                  <th className="p-3 text-center">Action</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {fees.map((item) => (
-                  <tr key={item._id} className="border-b hover:bg-gray-50">
-                    {/* Fee Month */}
-                    <td className="p-3 text-center">
-                      {item.feeMonth} {item.feeYear}
-                    </td>
-
-                    {/* Amount */}
-                    <td className="p-3 text-center">₹{item.amount}</td>
-
-                    {/* Due Date */}
-                    <td className="p-3 text-center">
-                      {new Date(item.dueDate).toLocaleDateString("en-GB", {
-                        day: "2-digit",
-                        month: "short",
-                        year: "numeric",
-                      })}
-                    </td>
-
-                    {/* Status */}
-                    <td className="p-3 text-center">
-                      <span
-                        className={`px-4 py-1 rounded-full font-semibold ${
-                          item.status === "paid"
-                            ? "bg-green-100 text-green-700"
-                            : "bg-yellow-100 text-yellow-700"
-                        }`}
-                      >
-                        {item.status === "paid" ? "Paid" : "Unpaid"}
-                      </span>
-                    </td>
-
-                    {/* Payment Date */}
-                    <td className="p-3 text-center">
-                      {item.paymentDate
-                        ? new Date(item.paymentDate).toLocaleDateString(
-                            "en-GB",
-                            {
-                              day: "2-digit",
-                              month: "short",
-                              year: "numeric",
-                            },
-                          )
-                        : "-"}
-                    </td>
-
-                    <td className="p-3 text-center">
-                      {item.status === "unpaid" ? (
-                        <button
-                          onClick={() => handlePayFees(item._id)}
-                          className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded"
-                        >
-                          Pay Fees
-                        </button>
-                      ) : (
-                        <span className="text-green-600 font-semibold">
-                          ✓ Paid
-                        </span>
-                      )}
-                    </td>
+          <section className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
+            <div className="border-b border-slate-200 px-4 py-4 md:px-5">
+              <h2 className="text-lg font-semibold text-slate-900">Fee Records</h2>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="min-w-full text-left text-sm">
+                <thead className="bg-slate-50 text-slate-600">
+                  <tr>
+                    <th className="px-4 py-3 font-semibold">Fee Month</th>
+                    <th className="px-4 py-3 font-semibold">Amount</th>
+                    <th className="px-4 py-3 font-semibold">Due Date</th>
+                    <th className="px-4 py-3 font-semibold">Status</th>
+                    <th className="px-4 py-3 font-semibold">Payment Date</th>
+                    <th className="px-4 py-3 font-semibold">Action</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-
+                </thead>
+                <tbody className="divide-y divide-slate-200 bg-white">
+                  {fees.map((item) => (
+                    <tr key={item._id} className="transition duration-200 hover:bg-slate-50/90">
+                      <td className="px-4 py-3 text-slate-700">{item.feeMonth} {item.feeYear}</td>
+                      <td className="px-4 py-3 text-slate-700">?{item.amount}</td>
+                      <td className="px-4 py-3 text-slate-600">{new Date(item.dueDate).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}</td>
+                      <td className="px-4 py-3">
+                        <span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${item.status === "paid" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>
+                          {item.status === "paid" ? "Paid" : "Unpaid"}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-slate-600">{item.paymentDate ? new Date(item.paymentDate).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) : "-"}</td>
+                      <td className="px-4 py-3">
+                        {item.status === "unpaid" ? (
+                          <button onClick={() => handlePayFees(item._id)} className="inline-flex items-center gap-2 rounded-2xl bg-blue-600 px-3 py-2 text-xs font-semibold text-white transition duration-200 hover:bg-blue-700">
+                            <CreditCard size={14} />
+                            Pay Fees
+                          </button>
+                        ) : (
+                          <span className="inline-flex items-center gap-2 rounded-2xl bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700">
+                            <CheckCircle2 size={14} />
+                            Paid
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
             {fees.length === 0 && (
-              <p className="text-center py-4">No fees records found</p>
+              <div className="p-6 text-center text-slate-500">No fees records found.</div>
             )}
-          </div>
-        </div>
+          </section>
+        </main>
       </div>
     </div>
   );

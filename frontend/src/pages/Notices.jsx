@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
+import { Bell, ClipboardList, Megaphone, Trash2, Users } from "lucide-react";
 import Sidebar from "../components/layout/Sidebar";
 import Navbar from "../components/layout/Navbar";
+import ModulePageHeader from "../components/layout/ModulePageHeader";
 
 const Notices = () => {
   const [notices, setNotices] = useState([]);
-
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [audience, setAudience] = useState("all");
@@ -18,7 +19,7 @@ const Notices = () => {
     try {
       const token = localStorage.getItem("token");
 
-      const res = await axios.get("http://localhost:5000/api/notices", {
+      const res = await axios.get("/api/notices", {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -35,7 +36,7 @@ const Notices = () => {
       const token = localStorage.getItem("token");
 
       await axios.post(
-        "http://localhost:5000/api/notices/create",
+        "/api/notices/create",
         {
           title,
           description,
@@ -49,7 +50,6 @@ const Notices = () => {
       );
 
       fetchNotices();
-
       setTitle("");
       setDescription("");
       setAudience("all");
@@ -62,7 +62,7 @@ const Notices = () => {
     try {
       const token = localStorage.getItem("token");
 
-      await axios.delete(`http://localhost:5000/api/notices/${id}`, {
+      await axios.delete(`/api/notices/${id}`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -74,121 +74,219 @@ const Notices = () => {
     }
   };
 
+  const totalNotices = notices.length;
+  const audienceCounts = {
+    all: notices.filter((notice) => notice.audience === "all").length,
+    students: notices.filter((notice) => notice.audience === "students").length,
+    teachers: notices.filter((notice) => notice.audience === "teachers").length,
+    parents: notices.filter((notice) => notice.audience === "parents").length,
+  };
+
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-screen bg-slate-100">
       <Sidebar />
 
       <div className="flex-1">
         <Navbar />
 
-        <div className="p-6">
-          <h1 className="text-3xl font-bold mb-6">Notice Board</h1>
+        <main className="bg-[linear-gradient(180deg,#f8fafc_0%,#f1f5f9_100%)] p-4 md:p-6 lg:p-8">
+          <ModulePageHeader
+            eyebrow="Communications"
+            title="Notice Board"
+            subtitle="Publish announcements and manage notices using the ERP admin interface."
+            icon={Megaphone}
+            badgeLabel="School notice"
+            badgeIcon={Bell}
+          />
 
-          {/* Create Notice Form */}
-          <div className="bg-white rounded-lg shadow p-6 mb-6">
-            <h2 className="text-2xl font-semibold mb-5">Create Notice</h2>
+          <section className="grid gap-6 xl:grid-cols-4 mt-6">
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
+              <div className="flex items-center gap-4">
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-900 text-white">
+                  <ClipboardList size={20} />
+                </div>
+                <div>
+                  <p className="text-xs uppercase tracking-[0.24em] text-slate-400">
+                    Total Notices
+                  </p>
+                  <p className="mt-2 text-3xl font-semibold text-slate-900">
+                    {totalNotices}
+                  </p>
+                </div>
+              </div>
+            </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block font-semibold mb-2">Title</label>
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
+              <div className="flex items-center gap-4">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-white">
+                  <Users size={20} />
+                </div>
+                <div>
+                  <p className="text-xs uppercase tracking-[0.24em] text-slate-400">
+                    Audience: All
+                  </p>
+                  <p className="mt-2 text-3xl font-semibold text-slate-900">
+                    {audienceCounts.all}
+                  </p>
+                </div>
+              </div>
+            </div>
 
-                <input
-                  type="text"
-                  placeholder="Enter notice title"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  className="border rounded-lg p-3 w-full"
-                />
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
+              <div className="flex items-center gap-4">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-white">
+                  <Users size={20} />
+                </div>
+                <div>
+                  <p className="text-xs uppercase tracking-[0.24em] text-slate-400">
+                    Teachers
+                  </p>
+                  <p className="mt-2 text-3xl font-semibold text-indigo-700">
+                    {audienceCounts.teachers}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
+              <div className="flex items-center gap-4">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-white">
+                  <Users size={20} />
+                </div>
+                <div>
+                  <p className="text-xs uppercase tracking-[0.24em] text-slate-400">
+                    Students
+                  </p>
+                  <p className="mt-2 text-3xl font-semibold text-emerald-700">
+                    {audienceCounts.students}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <h2 className="text-lg font-semibold text-slate-900">
+                    Create Notice
+                  </h2>
+                  <p className="text-sm text-slate-500">
+                    Publish a new message for your selected audience.
+                  </p>
+                </div>
               </div>
 
-              <div>
-                <label className="block font-semibold mb-2">Audience</label>
+              <div className="mt-6 space-y-4">
+                <input
+                  type="text"
+                  placeholder="Notice Title"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  className="w-full rounded-xl border-slate-200 bg-slate-50 focus:ring-slate-200 border p-3 text-sm text-slate-700 outline-none transition"
+                />
 
                 <select
                   value={audience}
                   onChange={(e) => setAudience(e.target.value)}
-                  className="border rounded-lg p-3 w-full"
+                  className="w-full rounded-xl border-slate-200 bg-slate-50 focus:ring-slate-200 border p-3 text-sm text-slate-700 outline-none transition"
                 >
                   <option value="all">All</option>
                   <option value="students">Students</option>
                   <option value="teachers">Teachers</option>
                   <option value="parents">Parents</option>
                 </select>
+
+                <textarea
+                  rows="4"
+                  placeholder="Notice Description"
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  className="w-full rounded-xl border-slate-200 bg-slate-50 focus:ring-slate-200 border p-3 text-sm text-slate-700 outline-none transition"
+                />
+
+                <button
+                  onClick={handleCreateNotice}
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white px-5 py-3 text-sm font-semibold transition"
+                >
+                  <Megaphone size={16} />
+                  Create Notice
+                </button>
               </div>
             </div>
 
-            <div className="mt-4">
-              <label className="block font-semibold mb-2">Description</label>
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
+              <div className="mb-4">
+                <h2 className="text-lg font-semibold text-slate-900">
+                  Notice List
+                </h2>
+                <p className="text-sm text-slate-500">
+                  Manage existing notices and delete outdated announcements.
+                </p>
+              </div>
 
-              <textarea
-                rows="4"
-                placeholder="Enter notice description..."
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                className="border rounded-lg p-3 w-full resize-none"
-              />
-            </div>
+              <div className="space-y-4">
+                {notices.length > 0 ? (
+                  notices.map((notice) => (
+                    <div
+                      key={notice._id}
+                      className="rounded-2xl border border-slate-200 bg-slate-50 p-5"
+                    >
+                      <div className="flex items-start justify-between gap-4">
+                        <div>
+                          <div className="flex items-center gap-3">
+                            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-white">
+                              <Bell size={18} />
+                            </div>
+                            <div>
+                              <h3 className="text-lg font-semibold text-slate-900">
+                                {notice.title}
+                              </h3>
+                              <p className="text-sm text-slate-500 capitalize">
+                                {notice.audience}
+                              </p>
+                            </div>
+                          </div>
 
-            <button
-              onClick={handleCreateNotice}
-              className="mt-5 bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg"
-            >
-              Create Notice
-            </button>
-          </div>
+                          <p className="mt-4 text-slate-600">
+                            {notice.description}
+                          </p>
 
-          {/* Notice List */}
-          <div className="space-y-4">
-            {notices.map((notice) => (
-              <div key={notice._id} className="bg-white rounded-lg shadow p-5">
-                <div className="flex justify-between items-start">
-                  <div>
-                    <h2 className="text-xl font-bold">{notice.title}</h2>
+                          <div className="mt-4 flex flex-wrap gap-4 text-sm text-slate-500">
+                            <span>Posted by {notice.postedBy?.name}</span>
+                            <span>
+                              {new Date(notice.createdAt).toLocaleDateString(
+                                "en-GB",
+                                {
+                                  day: "2-digit",
+                                  month: "short",
+                                  year: "numeric",
+                                },
+                              )}
+                            </span>
+                          </div>
+                        </div>
 
-                    <p className="text-gray-600 mt-2">{notice.description}</p>
-
-                    <div className="flex gap-6 mt-4 text-sm text-gray-500">
-                      <p>
-                        <span className="font-semibold">Audience:</span>{" "}
-                        <span className="capitalize">{notice.audience}</span>
-                      </p>
-
-                      <p>
-                        <span className="font-semibold">Posted By:</span>{" "}
-                        {notice.postedBy?.name}
-                      </p>
-
-                      <p>
-                        <span className="font-semibold">Date:</span>{" "}
-                        {new Date(notice.createdAt).toLocaleDateString(
-                          "en-GB",
-                          {
-                            day: "2-digit",
-                            month: "short",
-                            year: "numeric",
-                          },
-                        )}
-                      </p>
+                        <button
+                          onClick={() => handleDeleteNotice(notice._id)}
+                          className="inline-flex items-center gap-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 text-xs font-semibold transition"
+                        >
+                          <Trash2 size={14} />
+                          Delete
+                        </button>
+                      </div>
                     </div>
+                  ))
+                ) : (
+                  <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-slate-500">
+                    No notices available.
                   </div>
-
-                  <button
-                    onClick={() => handleDeleteNotice(notice._id)}
-                    className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg"
-                  >
-                    Delete
-                  </button>
-                </div>
+                )}
               </div>
-            ))}
-
-            {notices.length === 0 && (
-              <div className="bg-white rounded-lg shadow p-8 text-center text-gray-500">
-                No notices available.
-              </div>
-            )}
-          </div>
-        </div>
+            </div>
+          </section>
+        </main>
       </div>
     </div>
   );

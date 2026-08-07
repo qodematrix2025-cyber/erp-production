@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
+import { Award, Printer, UserRound } from "lucide-react";
 import Sidebar from "../components/layout/Sidebar";
 import Navbar from "../components/layout/Navbar";
+import ModulePageHeader from "../components/layout/ModulePageHeader";
 
 const MyReportCard = () => {
   const [report, setReport] = useState(null);
@@ -11,7 +13,7 @@ const MyReportCard = () => {
       const token = localStorage.getItem("token");
 
       const res = await axios.get(
-        "http://localhost:5000/api/marks/my-report-card",
+        "/api/marks/my-report-card",
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -30,152 +32,178 @@ const MyReportCard = () => {
   }, []);
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-screen bg-slate-100">
       <Sidebar />
 
       <div className="flex-1">
         <Navbar />
 
-        <div className="p-6">
-          <h1 className="text-2xl font-bold mb-6">My Report Card</h1>
+        <main className="bg-[linear-gradient(180deg,#f8fafc_0%,#f1f5f9_100%)] p-4 md:p-6 lg:p-8">
+          <ModulePageHeader
+            eyebrow="Academics"
+            title="My Report Card"
+            subtitle="Review performance metrics, grade summary, and subject-wise results in one polished view."
+            icon={Award}
+            badgeLabel="Academic summary"
+            actions={
+              <button
+                onClick={() => window.print()}
+                className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white transition duration-200 hover:-translate-y-0.5 hover:bg-slate-800"
+              >
+                <Printer size={14} />
+                Print Report Card
+              </button>
+            }
+          />
 
           {report && (
-            <div className="bg-white rounded shadow overflow-x-auto">
-              <div className="p-6 border-b bg-gray-50">
-                <h2 className="text-2xl font-bold text-indigo-700 mb-4">
-                  Student Information
-                </h2>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
+              <div className="border-b border-slate-200 bg-slate-50 p-5 md:p-6">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-900 text-white">
+                    <UserRound size={18} />
+                  </div>
                   <div>
-                    <p className="text-gray-500">Student Name</p>
+                    <h2 className="text-xl font-semibold text-slate-900">
+                      Student Information
+                    </h2>
+                    <p className="text-sm text-slate-500">
+                      Gradebook snapshot for the selected assessment cycle.
+                    </p>
+                  </div>
+                </div>
 
-                    <p className="font-semibold text-lg">{report.student}</p>
+                <div className="mt-5 grid gap-4 md:grid-cols-3">
+                  <div className="rounded-2xl border border-slate-200 bg-white p-4">
+                    <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-400">
+                      Student Name
+                    </p>
+                    <p className="mt-2 text-lg font-semibold text-slate-900">
+                      {report.student}
+                    </p>
                   </div>
 
-                  <div>
-                    <p className="text-gray-500">Class Rank</p>
-
-                    <p className="font-semibold text-lg text-indigo-600">
+                  <div className="rounded-2xl border border-slate-200 bg-white p-4">
+                    <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-400">
+                      Class Rank
+                    </p>
+                    <p className="mt-2 text-lg font-semibold text-sky-600">
                       #{report.rank}
                     </p>
                   </div>
 
-                  <div>
-                    <p className="text-gray-500">Grade</p>
-
-                    <p className="font-semibold text-lg text-blue-600">
+                  <div className="rounded-2xl border border-slate-200 bg-white p-4">
+                    <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-400">
+                      Grade
+                    </p>
+                    <p className="mt-2 text-lg font-semibold text-indigo-600">
                       {report.grade}
                     </p>
                   </div>
                 </div>
               </div>
 
-              <table className="w-full">
-                <thead>
-                  <tr className="bg-gray-100">
-                    <th className="p-3 text-center">Subject</th>
-
-                    <th className="p-3 text-center">Exam Type</th>
-
-                    <th className="p-3 text-center">Marks Obtained</th>
-
-                    <th className="p-3 text-center">Maximum Marks</th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {report.results.map((item) => (
-                    <tr
-                      key={item._id}
-                      className="border-b hover:bg-gray-50 transition"
-                    >
-                      <td className="p-3 text-center">
-                        {item.subjectId?.subjectName}
-                      </td>
-
-                      <td className="p-3 text-center">
-                        {item.examType === "unit"
-                          ? "Unit Test"
-                          : item.examType === "mid"
-                            ? "Mid Term"
-                            : "Final Exam"}
-                      </td>
-
-                      <td className="p-3 text-center">{item.marksObtained}</td>
-
-                      <td className="p-3 text-center">{item.maxMarks}</td>
+              <div className="overflow-x-auto">
+                <table className="min-w-full text-left text-sm">
+                  <thead className="bg-slate-50 text-slate-600">
+                    <tr>
+                      <th className="px-4 py-3 font-semibold">Subject</th>
+                      <th className="px-4 py-3 font-semibold">Exam Type</th>
+                      <th className="px-4 py-3 font-semibold">
+                        Marks Obtained
+                      </th>
+                      <th className="px-4 py-3 font-semibold">Maximum Marks</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
 
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-4 p-6 border-t">
-                <div className="bg-gray-50 shadow-sm rounded-lg p-4 border border-gray-200">
-                  <h3 className="text-gray-500">Total Subjects</h3>
-                  <p className="text-3xl font-bold mt-2">
+                  <tbody className="divide-y divide-slate-200 bg-white">
+                    {report.results.map((item) => (
+                      <tr
+                        key={item._id}
+                        className="transition duration-200 hover:bg-slate-50/80"
+                      >
+                        <td className="px-4 py-3 text-slate-800">
+                          {item.subjectId?.subjectName}
+                        </td>
+                        <td className="px-4 py-3 text-slate-700">
+                          {item.examType === "unit"
+                            ? "Unit Test"
+                            : item.examType === "mid"
+                              ? "Mid Term"
+                              : "Final Exam"}
+                        </td>
+                        <td className="px-4 py-3 text-slate-700">
+                          {item.marksObtained}
+                        </td>
+                        <td className="px-4 py-3 text-slate-700">
+                          {item.maxMarks}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="grid gap-4 border-t border-slate-200 bg-slate-50 p-5 md:grid-cols-2 xl:grid-cols-3">
+                <div className="rounded-2xl border border-slate-200 bg-white p-4">
+                  <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-400">
+                    Total Subjects
+                  </p>
+                  <p className="mt-2 text-3xl font-bold text-slate-900">
                     {report.totalSubjects}
                   </p>
                 </div>
 
-                <div className="bg-gray-50 shadow-sm rounded-lg p-4 border border-gray-200">
-                  <h3 className="text-gray-500">Total Obtained</h3>
-                  <p className="text-3xl font-bold mt-2">
+                <div className="rounded-2xl border border-slate-200 bg-white p-4">
+                  <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-400">
+                    Total Obtained
+                  </p>
+                  <p className="mt-2 text-3xl font-bold text-slate-900">
                     {report.totalObtained}
                   </p>
                 </div>
 
-                <div className="bg-gray-50 shadow-sm rounded-lg p-4 border border-gray-200">
-                  <h3 className="text-gray-500">Total Maximum</h3>
-                  <p className="text-3xl font-bold mt-2">
+                <div className="rounded-2xl border border-slate-200 bg-white p-4">
+                  <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-400">
+                    Total Maximum
+                  </p>
+                  <p className="mt-2 text-3xl font-bold text-slate-900">
                     {report.totalMaximum}
                   </p>
                 </div>
 
-                <div className="bg-gray-50 shadow-sm rounded-lg p-4 border border-gray-200">
-                  <h3 className="text-gray-500">Percentage</h3>
-                  <p className="text-3xl font-bold mt-2 text-green-600">
+                <div className="rounded-2xl border border-slate-200 bg-white p-4">
+                  <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-400">
+                    Percentage
+                  </p>
+                  <p className="mt-2 text-3xl font-bold text-emerald-600">
                     {report.percentage}
                   </p>
                 </div>
 
-                <div className="bg-gray-50 shadow-sm rounded-lg p-4 border border-gray-200">
-                  <h3 className="text-gray-500">Grade</h3>
+                <div className="rounded-2xl border border-slate-200 bg-white p-4">
+                  <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-400">
+                    Grade
+                  </p>
                   <p
-                    className={`text-3xl font-bold mt-2 ${
-                      report.grade === "A+"
-                        ? "text-green-600"
-                        : report.grade === "A"
-                          ? "text-green-500"
-                          : report.grade === "B"
-                            ? "text-blue-600"
-                            : report.grade === "C"
-                              ? "text-yellow-600"
-                              : "text-red-600"
-                    }`}
+                    className={`mt-2 text-3xl font-bold ${report.grade === "A+" ? "text-emerald-600" : report.grade === "A" ? "text-emerald-500" : report.grade === "B" ? "text-sky-600" : report.grade === "C" ? "text-amber-600" : "text-rose-600"}`}
                   >
                     {report.grade}
                   </p>
                 </div>
 
-                <div className="bg-gray-50 shadow-sm rounded-lg p-4 border border-gray-200">
-                  <h3 className="text-gray-500">Class Rank</h3>
-                  <p className="text-3xl font-bold mt-2 text-indigo-600">
+                <div className="rounded-2xl border border-slate-200 bg-white p-4">
+                  <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-400">
+                    Class Rank
+                  </p>
+                  <p className="mt-2 text-3xl font-bold text-sky-600">
                     #{report.rank}
                   </p>
                 </div>
               </div>
-              <div className="flex justify-end p-6 border-t">
-                <button
-                  onClick={() => window.print()}
-                  className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2 rounded-lg font-semibold transition"
-                >
-                  Print Report Card
-                </button>
-              </div>
-            </div>
+            </section>
           )}
-        </div>
+        </main>
       </div>
     </div>
   );

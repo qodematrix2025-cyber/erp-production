@@ -1,8 +1,10 @@
 import { useState, useEffect } from "react";
 import Select from "react-select";
 import axios from "axios";
+import { GraduationCap, Link2, UserRound } from "lucide-react";
 import Sidebar from "../components/layout/Sidebar";
 import Navbar from "../components/layout/Navbar";
+import ModulePageHeader from "../components/layout/ModulePageHeader";
 
 const LinkParent = () => {
   const [parents, setParents] = useState([]);
@@ -19,7 +21,7 @@ const LinkParent = () => {
       const token = localStorage.getItem("token");
 
       const response = await axios.get(
-        "http://localhost:5000/api/auth/parents",
+        "/api/auth/parents",
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -37,7 +39,7 @@ const LinkParent = () => {
     try {
       const token = localStorage.getItem("token");
 
-      const res = await axios.get("http://localhost:5000/api/classes/classes", {
+      const res = await axios.get("/api/classes/classes", {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -54,7 +56,7 @@ const LinkParent = () => {
       const token = localStorage.getItem("token");
 
       const res = await axios.get(
-        `http://localhost:5000/api/auth/students/class/${classId}`,
+        `/api/auth/students/class/${classId}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -78,7 +80,7 @@ const LinkParent = () => {
       const token = localStorage.getItem("token");
 
       const response = await axios.post(
-        "http://localhost:5000/api/parents/link-student",
+        "/api/parents/link-student",
         {
           parentId,
           studentId,
@@ -96,113 +98,173 @@ const LinkParent = () => {
       setParentId("");
       setStudentId("");
       setRelation("");
+      setSelectedClass("");
+      setStudents([]);
     } catch (error) {
       console.log(error);
     }
   };
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-screen bg-slate-100">
       <Sidebar />
 
       <div className="flex-1">
         <Navbar />
 
-        <div className="p-6">
-          <h1 className="text-2xl font-bold mb-6">Link Parent To Student</h1>
+        <main className="bg-[linear-gradient(180deg,#f8fafc_0%,#f1f5f9_100%)] p-4 md:p-6 lg:p-8">
+          <ModulePageHeader
+            eyebrow="Parent linking"
+            title="Link Parent To Student"
+            subtitle="Associate a parent with the right student relationship record."
+            icon={Link2}
+            badgeLabel="Family mapping"
+          />
 
-          <form className="bg-white p-6 rounded-lg shadow">
-            <div className="mb-4">
-              <label>Parent</label>
+          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)] md:p-6">
+            <div className="mb-4 flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-white">
+                <UserRound size={18} />
+              </div>
 
-              <Select
-                options={parents.map((parent) => ({
-                  value: parent._id,
-                  label: `${parent.name} (${parent.email})`,
-                }))}
-                value={
-                  parents
-                    .filter((parent) => parent._id === parentId)
-                    .map((parent) => ({
-                      value: parent._id,
-                      label: `${parent.name} (${parent.email})`,
-                    }))[0] || null
-                }
-                onChange={(selected) =>
-                  setParentId(selected ? selected.value : "")
-                }
-                placeholder="Search Parent..."
-                isClearable
-              />
+              <div>
+                <h2 className="text-lg font-semibold text-slate-900">
+                  Family Association Form
+                </h2>
+                <p className="text-sm text-slate-500">
+                  Choose the parent, class, student, and relationship to
+                  complete the link.
+                </p>
+              </div>
             </div>
 
-            <div className="mb-4">
-              <label>Class</label>
+            <div className="grid gap-4">
+              <label className="grid gap-2 text-sm font-medium text-slate-700">
+                Parent
+                <Select
+                  options={parents.map((parent) => ({
+                    value: parent._id,
+                    label: `${parent.name} (${parent.email})`,
+                  }))}
+                  value={
+                    parents
+                      .filter((parent) => parent._id === parentId)
+                      .map((parent) => ({
+                        value: parent._id,
+                        label: `${parent.name} (${parent.email})`,
+                      }))[0] || null
+                  }
+                  onChange={(selected) =>
+                    setParentId(selected ? selected.value : "")
+                  }
+                  placeholder="Search Parent..."
+                  isClearable
+                  className="text-sm"
+                />
+              </label>
 
-              <select
-                value={selectedClass}
-                onChange={(e) => {
-                  setSelectedClass(e.target.value);
-                  setStudentId("");
-                  fetchStudents(e.target.value);
-                }}
-                className="w-full border p-2 rounded"
-              >
-                <option value="">Select Class</option>
+              <label className="grid gap-2 text-sm font-medium text-slate-700">
+                Class
+                <select
+                  value={selectedClass}
+                  onChange={(e) => {
+                    setSelectedClass(e.target.value);
+                    setStudentId("");
+                    fetchStudents(e.target.value);
+                  }}
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 outline-none transition duration-200 focus:border-slate-300 focus:bg-white focus:ring-4 focus:ring-slate-200"
+                >
+                  <option value="">Select Class</option>
 
-                {classes.map((cls) => (
-                  <option key={cls._id} value={cls._id}>
-                    {cls.className} - {cls.section}
+                  {classes.map((cls) => (
+                    <option key={cls._id} value={cls._id}>
+                      {cls.className} - {cls.section}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="grid gap-2 text-sm font-medium text-slate-700">
+                Student
+                <select
+                  value={studentId}
+                  onChange={(e) => setStudentId(e.target.value)}
+                  disabled={!selectedClass}
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 outline-none transition duration-200 focus:border-slate-300 focus:bg-white focus:ring-4 focus:ring-slate-200 disabled:cursor-not-allowed disabled:bg-slate-100"
+                >
+                  <option value="">
+                    {selectedClass ? "Select Student" : "Select Class First"}
                   </option>
-                ))}
-              </select>
-            </div>
 
-            <div className="mb-4">
-              <label>Student</label>
+                  {students.map((student) => (
+                    <option key={student._id} value={student._id}>
+                      {student.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
 
-              <select
-                value={studentId}
-                onChange={(e) => setStudentId(e.target.value)}
-                disabled={!selectedClass}
-                className="w-full border p-2 rounded disabled:bg-gray-100"
+              <label className="grid gap-2 text-sm font-medium text-slate-700">
+                Relation
+                <select
+                  value={relation}
+                  onChange={(e) => setRelation(e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 outline-none transition duration-200 focus:border-slate-300 focus:bg-white focus:ring-4 focus:ring-slate-200"
+                >
+                  <option value="">Select Relation</option>
+                  <option value="father">Father</option>
+                  <option value="mother">Mother</option>
+                  <option value="guardian">Guardian</option>
+                </select>
+              </label>
+
+              <button
+                type="button"
+                onClick={handleLinkParent}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-[0_12px_24px_-14px_rgba(15,23,42,0.8)] transition duration-200 hover:-translate-y-0.5 hover:bg-slate-800"
               >
-                <option value="">
-                  {selectedClass ? "Select Student" : "Select Class First"}
-                </option>
+                <Link2 size={16} />
+                Link Parent
+              </button>
+            </div>
+          </section>
 
-                {students.map((student) => (
-                  <option key={student._id} value={student._id}>
-                    {student.name}
-                  </option>
-                ))}
-              </select>
+          <section className="mt-6 grid gap-4 md:grid-cols-2">
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-400">
+                    Parents Loaded
+                  </p>
+                  <h3 className="mt-2 text-2xl font-bold text-slate-900">
+                    {parents.length}
+                  </h3>
+                </div>
+
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
+                  <UserRound size={18} />
+                </div>
+              </div>
             </div>
 
-            <div className="mb-4">
-              <label>Relation</label>
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-400">
+                    Students Loaded
+                  </p>
+                  <h3 className="mt-2 text-2xl font-bold text-sky-600">
+                    {students.length}
+                  </h3>
+                </div>
 
-              <select
-                value={relation}
-                onChange={(e) => setRelation(e.target.value)}
-                className="w-full border p-2 rounded"
-              >
-                <option value="">Select Relation</option>
-                <option value="father">Father</option>
-                <option value="mother">Mother</option>
-                <option value="guardian">Guardian</option>
-              </select>
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
+                  <GraduationCap size={18} />
+                </div>
+              </div>
             </div>
-
-            <button
-              type="button"
-              onClick={handleLinkParent}
-              className="bg-indigo-600 text-white px-4 py-2 rounded"
-            >
-              Link Parent
-            </button>
-          </form>
-        </div>
+          </section>
+        </main>
       </div>
     </div>
   );

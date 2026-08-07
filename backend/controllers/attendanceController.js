@@ -209,9 +209,6 @@ export const getMyAttendance = async (req, res) => {
         ? "0.00%"
         : ((presentClasses / totalClasses) * 100).toFixed(2) + "%";
 
-    // ============================
-    // Subject-wise Attendance
-    // ============================
 
     const subjectMap = {};
 
@@ -507,6 +504,7 @@ export const getStudentSubjectAttendanceReport = async (req, res) => {
     }
 
     // Get subjects assigned to logged-in teacher
+    // Get subjects based on logged-in user's role
     let subjectIds = [];
 
     if (req.user.role === "teacher") {

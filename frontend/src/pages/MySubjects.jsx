@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
+import { BookOpen, GraduationCap, UserRound } from "lucide-react";
 import Sidebar from "../components/layout/Sidebar";
 import Navbar from "../components/layout/Navbar";
+import ModulePageHeader from "../components/layout/ModulePageHeader";
 
 const MySubjects = () => {
   const [subjects, setSubjects] = useState([]);
@@ -11,7 +13,7 @@ const MySubjects = () => {
       const token = localStorage.getItem("token");
 
       const res = await axios.get(
-        "http://localhost:5000/api/subjects/my-subjects",
+        "/api/subjects/my-subjects",
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -30,62 +32,127 @@ const MySubjects = () => {
   }, []);
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-screen bg-slate-100">
       <Sidebar />
 
       <div className="flex-1">
         <Navbar />
 
-        <div className="p-6">
-          <h1 className="text-2xl font-bold mb-6">My Subjects</h1>
+        <main className="bg-[linear-gradient(180deg,#f8fafc_0%,#f1f5f9_100%)] p-4 md:p-6 lg:p-8">
+          <ModulePageHeader
+            eyebrow="Academics"
+            title="My Subjects"
+            subtitle="View all assigned subjects, teacher details, and class allocations."
+            icon={BookOpen}
+            badgeLabel="Subject roster"
+          />
 
-          <div className="bg-white rounded shadow overflow-x-auto">
-            <table className="min-w-full">
-              <thead>
-                <tr className="bg-gray-100">
-                  <th className="p-3 text-center">Subject</th>
+          <section className="mb-6 grid gap-4 md:grid-cols-2">
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-400">
+                    Active Subjects
+                  </p>
+                  <h3 className="mt-2 text-2xl font-bold text-slate-900">
+                    {subjects.length}
+                  </h3>
+                </div>
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
+                  <BookOpen size={18} />
+                </div>
+              </div>
+            </div>
 
-                  <th className="p-3 text-center">Teacher</th>
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-400">
+                    Classes Covered
+                  </p>
+                  <h3 className="mt-2 text-2xl font-bold text-sky-600">
+                    {
+                      new Set(subjects.map((subject) => subject.classId?._id))
+                        .size
+                    }
+                  </h3>
+                </div>
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
+                  <GraduationCap size={18} />
+                </div>
+              </div>
+            </div>
+          </section>
 
-                  <th className="p-3 text-center">Class</th>
-                </tr>
-              </thead>
+          <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
+            <div className="flex items-center gap-3 border-b border-slate-200 px-4 py-4 md:px-5">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-white">
+                <BookOpen size={18} />
+              </div>
+              <div>
+                <h2 className="text-lg font-semibold text-slate-900">
+                  Assigned Subjects
+                </h2>
+                <p className="text-sm text-slate-500">
+                  Teacher and class allocations for the current timetable.
+                </p>
+              </div>
+            </div>
 
-              <tbody>
-                {subjects.length > 0 ? (
-                  subjects.map((subject) => (
-                    <tr key={subject._id} className="border-b hover:bg-gray-50">
-                      <td className="p-3 text-center">{subject.subjectName}</td>
+            <div className="overflow-x-auto">
+              <table className="min-w-full text-left text-sm">
+                <thead className="bg-slate-50 text-slate-600">
+                  <tr>
+                    <th className="px-4 py-3 font-semibold">Subject</th>
+                    <th className="px-4 py-3 font-semibold">Teacher</th>
+                    <th className="px-4 py-3 font-semibold">Class</th>
+                  </tr>
+                </thead>
 
-                      <td className="p-3 text-center">
-                        <div className="font-medium">
-                          {subject.teacherId?.name || "Not Assigned"}
-                        </div>
+                <tbody className="divide-y divide-slate-200 bg-white">
+                  {subjects.length > 0 ? (
+                    subjects.map((subject) => (
+                      <tr
+                        key={subject._id}
+                        className="transition duration-200 hover:bg-slate-50/80"
+                      >
+                        <td className="px-4 py-3 font-semibold text-slate-800">
+                          {subject.subjectName}
+                        </td>
 
-                        {subject.teacherId?.email && (
-                          <div className="text-sm text-gray-500">
-                            {subject.teacherId.email}
+                        <td className="px-4 py-3 text-slate-700">
+                          <div className="font-medium text-slate-800">
+                            {subject.teacherId?.name || "Not Assigned"}
                           </div>
-                        )}
-                      </td>
 
-                      <td className="p-3 text-center">
-                        {subject.classId?.className} -{" "}
-                        {subject.classId?.section}
+                          {subject.teacherId?.email && (
+                            <div className="text-sm text-slate-500">
+                              {subject.teacherId.email}
+                            </div>
+                          )}
+                        </td>
+
+                        <td className="px-4 py-3 text-slate-700">
+                          {subject.classId?.className} -{" "}
+                          {subject.classId?.section}
+                        </td>
+                      </tr>
+                    ))
+                  ) : (
+                    <tr>
+                      <td
+                        colSpan="3"
+                        className="px-4 py-10 text-center text-slate-500"
+                      >
+                        No Subjects Assigned
                       </td>
                     </tr>
-                  ))
-                ) : (
-                  <tr>
-                    <td colSpan="3" className="p-6 text-center text-gray-500">
-                      No Subjects Assigned
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </main>
       </div>
     </div>
   );

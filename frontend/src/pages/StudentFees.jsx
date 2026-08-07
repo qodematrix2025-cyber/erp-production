@@ -1,10 +1,14 @@
-import { useEffect, useState } from "react";
+import {useEffect, useState} from "react";
+import { useNotification } from "../components/layout/NotificationProvider";
 import axios from "axios";
+import { CreditCard, Wallet, CheckCircle2 } from "lucide-react";
 import Sidebar from "../components/layout/Sidebar";
 import Navbar from "../components/layout/Navbar";
+import ModulePageHeader from "../components/layout/ModulePageHeader";
 
 const StudentFees = () => {
   const [fees, setFees] = useState([]);
+  const { showToast, confirmAction } = useNotification();
 
   const [summary, setSummary] = useState({
     totalFees: 0,
@@ -21,7 +25,7 @@ const StudentFees = () => {
     try {
       const token = localStorage.getItem("token");
 
-      const res = await axios.get("http://localhost:5000/api/fees/my-fees", {
+      const res = await axios.get("/api/fees/my-fees", {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -45,7 +49,7 @@ const StudentFees = () => {
       const token = localStorage.getItem("token");
 
       const res = await axios.put(
-         `http://localhost:5000/api/fees/pay/${feeId}`,
+        `/api/fees/pay/${feeId}`,
         {
           status: "paid",
         },
@@ -56,167 +60,158 @@ const StudentFees = () => {
         },
       );
 
-      alert(res.data.message);
+      showToast(res.data.message, "error");
 
       fetchFees();
     } catch (error) {
-      alert(error.response?.data?.message);
+      showToast(error.response?.data?.message, "error");
     }
   };
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-screen bg-slate-100">
       <Sidebar />
 
       <div className="flex-1">
         <Navbar />
 
-        <div className="p-6">
-          <h1 className="text-3xl font-bold mb-6">My Fees</h1>
+        <main className="bg-[linear-gradient(180deg,#f8fafc_0%,#f1f5f9_100%)] p-4 md:p-6 lg:p-8">
+          <ModulePageHeader
+            eyebrow="Finance"
+            title="My Fees"
+            subtitle="Review your fee summary, payments, and due amounts in one place."
+            icon={Wallet}
+            badgeLabel="Fee status"
+            badgeIcon={CreditCard}
+          />
 
-          {/* Summary Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-            <div className="bg-white rounded-lg shadow p-5">
-              <h3 className="text-gray-500 text-lg">Total Fees</h3>
-
-              <p className="text-4xl font-bold text-blue-600 mt-2">
+          <section className="grid gap-6 xl:grid-cols-4">
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
+              <p className="text-xs uppercase tracking-[0.24em] text-slate-400">
+                Total Fees
+              </p>
+              <p className="mt-3 text-3xl font-semibold text-slate-900">
                 ₹{summary.totalFees}
               </p>
             </div>
-
-            <div className="bg-white rounded-lg shadow p-5">
-              <h3 className="text-gray-500 text-lg">Paid</h3>
-
-              <p className="text-4xl font-bold text-green-600 mt-2">
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
+              <p className="text-xs uppercase tracking-[0.24em] text-slate-400">
+                Paid Fees
+              </p>
+              <p className="mt-3 text-3xl font-semibold text-emerald-700">
                 ₹{summary.paidFees}
               </p>
             </div>
-
-            <div className="bg-white rounded-lg shadow p-5">
-              <h3 className="text-gray-500 text-lg">Pending</h3>
-
-              <p className="text-4xl font-bold text-red-600 mt-2">
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
+              <p className="text-xs uppercase tracking-[0.24em] text-slate-400">
+                Pending Fees
+              </p>
+              <p className="mt-3 text-3xl font-semibold text-rose-600">
                 ₹{summary.pendingFees}
               </p>
             </div>
-
-            <div className="bg-white rounded-lg shadow p-5">
-              <h3 className="text-gray-500 text-lg">Payment Status</h3>
-
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
+              <p className="text-xs uppercase tracking-[0.24em] text-slate-400">
+                Payment Status
+              </p>
               <p
-                className={`text-2xl font-bold mt-2 ${
-                  summary.paymentStatus === "Fully Paid"
-                    ? "text-green-600"
-                    : summary.paymentStatus === "Partially Paid"
-                      ? "text-yellow-600"
-                      : "text-red-600"
-                }`}
+                className={`mt-3 text-3xl font-semibold ${summary.paymentStatus === "Fully Paid" ? "text-emerald-700" : summary.paymentStatus === "Partially Paid" ? "text-amber-700" : "text-rose-600"}`}
               >
                 {summary.paymentStatus}
               </p>
             </div>
-          </div>
+          </section>
 
-          {/* Fees Table */}
-          <div className="bg-white rounded-lg shadow overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr className="bg-gray-100">
-                  <th className="p-3 text-center">Fee Month</th>
-
-                  <th className="p-3 text-center">Amount</th>
-
-                  <th className="p-3 text-center">Due Date</th>
-
-                  <th className="p-3 text-center">Status</th>
-
-                  <th className="p-3 text-center">Payment Date</th>
-
-                  <th className="p-3 text-center">Action</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {fees.map((item) => (
-                  <tr key={item._id} className="border-b">
-                    <td className="p-3 text-center">{item.feeMonth}</td>
-
-                    <td className="p-3 text-center font-semibold">
-                      ₹{item.amount}
-                    </td>
-
-                    <td
-                      className={`p-3 text-center ${
-                        item.status === "unpaid" &&
-                        new Date(item.dueDate) < new Date()
-                          ? "text-red-600 font-semibold"
-                          : ""
-                      }`}
-                    >
-                      {new Date(item.dueDate).toLocaleDateString("en-GB", {
-                        day: "2-digit",
-                        month: "short",
-                        year: "numeric",
-                      })}
-                    </td>
-
-                    <td className="p-3 text-center">
-                      <span
-                        className={`px-4 py-1 rounded-full font-semibold ${
-                          item.status === "paid"
-                            ? "bg-green-100 text-green-700"
-                            : new Date(item.dueDate) < new Date()
-                              ? "bg-red-100 text-red-700"
-                              : "bg-yellow-100 text-yellow-700"
-                        }`}
-                      >
-                        {item.status === "paid"
-                          ? "Paid"
-                          : new Date(item.dueDate) < new Date()
-                            ? "Overdue"
-                            : "Unpaid"}
-                      </span>
-                    </td>
-
-                    <td className="p-3 text-center">
-                      {item.paymentDate
-                        ? new Date(item.paymentDate).toLocaleDateString(
-                            "en-GB",
-                            {
-                              day: "2-digit",
-                              month: "short",
-                              year: "numeric",
-                            },
-                          )
-                        : "-"}
-                    </td>
-
-                    <td className="p-3 text-center">
-                      {item.status === "unpaid" ? (
-                        <button
-                          onClick={() => handlePayFees(item._id)}
-                          className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded"
-                        >
-                          Pay Fees
-                        </button>
-                      ) : (
-                        <span className="text-green-600 font-semibold">
-                          ✓ Paid
-                        </span>
-                      )}
-                    </td>
+          <section className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
+            <div className="border-b border-slate-200 px-4 py-4 md:px-5">
+              <h2 className="text-lg font-semibold text-slate-900">
+                Fee Records
+              </h2>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="min-w-full text-left text-sm">
+                <thead className="bg-slate-50 text-slate-600">
+                  <tr>
+                    <th className="px-4 py-3 font-semibold">Fee Month</th>
+                    <th className="px-4 py-3 font-semibold">Amount</th>
+                    <th className="px-4 py-3 font-semibold">Due Date</th>
+                    <th className="px-4 py-3 font-semibold">Status</th>
+                    <th className="px-4 py-3 font-semibold">Payment Date</th>
+                    <th className="px-4 py-3 font-semibold">Action</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-
+                </thead>
+                <tbody className="divide-y divide-slate-200 bg-white">
+                  {fees.map((item) => (
+                    <tr
+                      key={item._id}
+                      className="transition duration-200 hover:bg-slate-50/80"
+                    >
+                      <td className="px-4 py-3 text-slate-700">
+                        {item.feeMonth}
+                      </td>
+                      <td className="px-4 py-3 text-slate-700">
+                        ₹{item.amount}
+                      </td>
+                      <td
+                        className={`px-4 py-3 text-slate-600 ${item.status === "unpaid" && new Date(item.dueDate) < new Date() ? "text-rose-600 font-semibold" : ""}`}
+                      >
+                        {new Date(item.dueDate).toLocaleDateString("en-GB", {
+                          day: "2-digit",
+                          month: "short",
+                          year: "numeric",
+                        })}
+                      </td>
+                      <td className="px-4 py-3">
+                        <span
+                          className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${item.status === "paid" ? "bg-emerald-50 text-emerald-700" : new Date(item.dueDate) < new Date() ? "bg-rose-50 text-rose-700" : "bg-amber-50 text-amber-700"}`}
+                        >
+                          {item.status === "paid"
+                            ? "Paid"
+                            : new Date(item.dueDate) < new Date()
+                              ? "Overdue"
+                              : "Unpaid"}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-slate-600">
+                        {item.paymentDate
+                          ? new Date(item.paymentDate).toLocaleDateString(
+                              "en-GB",
+                              {
+                                day: "2-digit",
+                                month: "short",
+                                year: "numeric",
+                              },
+                            )
+                          : "-"}
+                      </td>
+                      <td className="px-4 py-3">
+                        {item.status === "unpaid" ? (
+                          <button
+                            onClick={() => handlePayFees(item._id)}
+                            className="inline-flex items-center gap-2 rounded-2xl bg-blue-600 px-3 py-2 text-xs font-semibold text-white transition duration-200 hover:bg-blue-700"
+                          >
+                            <CreditCard size={14} />
+                            Pay Fees
+                          </button>
+                        ) : (
+                          <span className="inline-flex items-center gap-2 rounded-2xl bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700">
+                            <CheckCircle2 size={14} />
+                            Paid
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
             {fees.length === 0 && (
-              <p className="text-center py-5 text-gray-500">
+              <div className="p-6 text-center text-slate-500">
                 No fee records found.
-              </p>
+              </div>
             )}
-          </div>
-        </div>
+          </section>
+        </main>
       </div>
     </div>
   );

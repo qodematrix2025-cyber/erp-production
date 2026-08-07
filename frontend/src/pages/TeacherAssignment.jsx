@@ -1,35 +1,34 @@
-import { useState, useEffect } from "react";
+import {useState, useEffect} from "react";
+import { ClipboardList } from "lucide-react";
+import { useNotification } from "../components/layout/NotificationProvider";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import Sidebar from "../components/layout/Sidebar";
 import Navbar from "../components/layout/Navbar";
+import ModulePageHeader from "../components/layout/ModulePageHeader";
 
 const TeacherAssignment = () => {
   const [classes, setClasses] = useState([]);
+  const { showToast, confirmAction } = useNotification();
   const [subjects, setSubjects] = useState([]);
   const [assignments, setAssignments] = useState([]);
-
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [classId, setClassId] = useState("");
   const [subjectId, setSubjectId] = useState("");
   const [dueDate, setDueDate] = useState("");
-
   const [editingId, setEditingId] = useState(null);
   const [filteredSubjects, setFilteredSubjects] = useState([]);
-
   const navigate = useNavigate();
 
   const fetchClasses = async () => {
     try {
       const token = localStorage.getItem("token");
-
-      const res = await axios.get("http://localhost:5000/api/classes/classes", {
+      const res = await axios.get("/api/classes/classes", {
         headers: {
           Authorization: `Bearer ${token}`,
         },
       });
-
       setClasses(res.data);
     } catch (error) {
       console.log(error);
@@ -39,16 +38,14 @@ const TeacherAssignment = () => {
   const fetchSubjects = async () => {
     try {
       const token = localStorage.getItem("token");
-
       const res = await axios.get(
-        "http://localhost:5000/api/subjects/teacher-subjects",
+        "/api/subjects/teacher-subjects",
         {
           headers: {
             Authorization: `Bearer ${token}`,
           },
         },
       );
-
       setSubjects(res.data.subjects);
     } catch (error) {
       console.log(error);
@@ -61,18 +58,15 @@ const TeacherAssignment = () => {
         setAssignments([]);
         return;
       }
-
       const token = localStorage.getItem("token");
-
       const res = await axios.get(
-        `http://localhost:5000/api/assignments/class/${selectedClassId}`,
+        `/api/assignments/class/${selectedClassId}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
           },
         },
       );
-
       setAssignments(res.data.assignments);
     } catch (error) {
       console.log(error);
@@ -81,10 +75,8 @@ const TeacherAssignment = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
     try {
       const token = localStorage.getItem("token");
-
       const assignmentData = {
         title,
         description,
@@ -92,10 +84,9 @@ const TeacherAssignment = () => {
         subjectId,
         dueDate,
       };
-
       if (editingId) {
         await axios.put(
-          `http://localhost:5000/api/assignments/${editingId}`,
+          `/api/assignments/${editingId}`,
           assignmentData,
           {
             headers: {
@@ -103,11 +94,10 @@ const TeacherAssignment = () => {
             },
           },
         );
-
-        alert("Assignment updated successfully");
+        showToast("Assignment updated successfully");
       } else {
         await axios.post(
-          "http://localhost:5000/api/assignments/create",
+          "/api/assignments/create",
           assignmentData,
           {
             headers: {
@@ -115,51 +105,40 @@ const TeacherAssignment = () => {
             },
           },
         );
-
-        alert("Assignment created successfully");
+        showToast("Assignment created successfully");
       }
-
       setTitle("");
       setDescription("");
       setSubjectId("");
       setDueDate("");
       setEditingId(null);
-
       fetchAssignments(classId);
     } catch (error) {
       console.log(error);
-      alert(error.response?.data?.message || "Something went wrong");
+      showToast(error.response?.data?.message || "Something went wrong", "error");
     }
   };
 
   const handleEdit = (assignment) => {
     setEditingId(assignment._id);
-
     setTitle(assignment.title);
-
     setDescription(assignment.description);
-
     setClassId(assignment.classId._id);
-
     setSubjectId(assignment.subjectId._id);
-
     setDueDate(assignment.dueDate.split("T")[0]);
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm("Delete this assignment?")) return;
-
+    const confirmed = await confirmAction("Confirm action", "Delete this assignment?");
+      if (!confirmed) return;
     try {
       const token = localStorage.getItem("token");
-
-      await axios.delete(`http://localhost:5000/api/assignments/${id}`, {
+      await axios.delete(`/api/assignments/${id}`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
       });
-
-      alert("Assignment deleted successfully");
-
+      showToast("Assignment deleted successfully");
       fetchAssignments(classId);
     } catch (error) {
       console.log(error);
@@ -172,200 +151,202 @@ const TeacherAssignment = () => {
   }, []);
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-screen bg-slate-100">
       <Sidebar />
 
       <div className="flex-1">
         <Navbar />
 
-        <div className="p-6">
-          <div className="bg-white rounded-lg shadow p-6">
-            <h1 className="text-3xl font-bold mb-6">My Assignments</h1>
-          </div>
+        <main className="bg-[linear-gradient(180deg,#f8fafc_0%,#f1f5f9_100%)] p-4 md:p-6 lg:p-8">
+          <ModulePageHeader
+            eyebrow="Teacher Tasks"
+            title="Assignment Manager"
+            subtitle="Create, update, and review assignments for your classes."
+            icon={ClipboardList}
+            badgeLabel="Teacher"
+            badgeIcon={ClipboardList}
+          />
 
-          <form
-            onSubmit={handleSubmit}
-            className="grid grid-cols-1 md:grid-cols-2 gap-4"
-          >
-            <div>
-              <label className="block font-medium mb-1">Class</label>
-
-              <select
-                value={classId}
-                onChange={(e) => {
-                  const selectedClass = e.target.value;
-
-                  setClassId(selectedClass);
-
-                  fetchAssignments(selectedClass);
-
-                  setFilteredSubjects(
-                    subjects.filter(
-                      (subject) => subject.classId?._id === selectedClass,
-                    ),
-                  );
-
-                  setSubjectId("");
-                }}
-                className="w-full border rounded-lg p-2"
+          <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,520px)]">
+            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.35)]">
+              <h2 className="text-xl font-semibold text-slate-900 mb-4">
+                Create Assignment
+              </h2>
+              <form
+                onSubmit={handleSubmit}
+                className="grid grid-cols-1 md:grid-cols-2 gap-4"
               >
-                <option value="">Select Class</option>
+                <div>
+                  <label className="block text-sm font-semibold text-slate-700 mb-2">
+                    Class
+                  </label>
+                  <select
+                    value={classId}
+                    onChange={(e) => {
+                      const selectedClass = e.target.value;
+                      setClassId(selectedClass);
+                      fetchAssignments(selectedClass);
+                      setFilteredSubjects(
+                        subjects.filter(
+                          (subject) => subject.classId?._id === selectedClass,
+                        ),
+                      );
+                      setSubjectId("");
+                    }}
+                    className="w-full rounded-xl border-slate-200 bg-slate-50 focus:ring-slate-200 border p-3 text-sm text-slate-900"
+                  >
+                    <option value="">Select Class</option>
+                    {classes?.map((cls) => (
+                      <option key={cls._id} value={cls._id}>
+                        {cls.className} - {cls.section}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold text-slate-700 mb-2">
+                    Subject
+                  </label>
+                  <select
+                    value={subjectId}
+                    onChange={(e) => setSubjectId(e.target.value)}
+                    className="w-full rounded-xl border-slate-200 bg-slate-50 focus:ring-slate-200 border p-3 text-sm text-slate-900"
+                  >
+                    <option value="">Select Subject</option>
+                    {filteredSubjects.map((subject) => (
+                      <option key={subject._id} value={subject._id}>
+                        {subject.subjectName}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold text-slate-700 mb-2">
+                    Assignment Title
+                  </label>
+                  <input
+                    type="text"
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    placeholder="Enter assignment title"
+                    className="w-full rounded-xl border-slate-200 bg-slate-50 focus:ring-slate-200 border p-3 text-sm text-slate-900"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold text-slate-700 mb-2">
+                    Due Date
+                  </label>
+                  <input
+                    type="date"
+                    value={dueDate}
+                    onChange={(e) => setDueDate(e.target.value)}
+                    className="w-full rounded-xl border-slate-200 bg-slate-50 focus:ring-slate-200 border p-3 text-sm text-slate-900"
+                  />
+                </div>
+                <div className="md:col-span-2">
+                  <label className="block text-sm font-semibold text-slate-700 mb-2">
+                    Description
+                  </label>
+                  <textarea
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    rows={4}
+                    placeholder="Enter assignment description"
+                    className="w-full rounded-xl border-slate-200 bg-slate-50 focus:ring-slate-200 border p-3 text-sm text-slate-900"
+                  />
+                </div>
+                <div className="md:col-span-2">
+                  <button
+                    type="submit"
+                    className="inline-flex items-center justify-center rounded-xl bg-slate-900 hover:bg-slate-800 text-white px-5 py-2 text-sm font-semibold transition"
+                  >
+                    {editingId ? "Update Assignment" : "Create Assignment"}
+                  </button>
+                </div>
+              </form>
+            </section>
 
-                {classes?.map((cls) => (
-                  <option key={cls._id} value={cls._id}>
-                    {cls.className} - {cls.section}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="block font-medium mb-1">Subject</label>
-
-              <select
-                value={subjectId}
-                onChange={(e) => setSubjectId(e.target.value)}
-                className="w-full border rounded-lg p-2"
-              >
-                <option value="">Select Subject</option>
-
-                {filteredSubjects.map((subject) => (
-                  <option key={subject._id} value={subject._id}>
-                    {subject.subjectName}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="block font-medium mb-1">Assignment Title</label>
-
-              <input
-                type="text"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="Enter assignment title"
-                className="w-full border rounded-lg p-2"
-              />
-            </div>
-
-            <div>
-              <label className="block font-medium mb-1">Due Date</label>
-
-              <input
-                type="date"
-                value={dueDate}
-                onChange={(e) => setDueDate(e.target.value)}
-                className="w-full border rounded-lg p-2"
-              />
-            </div>
-
-            <div className="md:col-span-2">
-              <label className="block font-medium mb-1">Description</label>
-
-              <textarea
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                rows={4}
-                placeholder="Enter assignment description"
-                className="w-full border rounded-lg p-2"
-              />
-            </div>
-
-            <div className="md:col-span-2">
-              <button
-                type="submit"
-                className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2 rounded-lg"
-              >
-                {editingId ? "Update Assignment" : "Create Assignment"}
-              </button>
-            </div>
-          </form>
-
-          <div className="mt-8">
-            <h2 className="text-2xl font-bold mb-4">My Assignments</h2>
-          </div>
-
-          <div className="overflow-x-auto bg-white rounded-lg shadow">
-            <table className="w-full border-collapse">
-              <thead className="bg-gray-100">
-                <tr>
-                  <th className="border p-3">Title</th>
-                  <th className="border p-3">Subject</th>
-
-                  <th className="border p-3">Due Date</th>
-                  <th className="border p-3">Action</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {assignments.length === 0 ? (
-                  <tr>
-                    <td
-                      colSpan="5"
-                      className="text-center py-6 text-gray-500 font-medium"
-                    >
-                      Select a class to view assignments.
-                    </td>
-                  </tr>
-                ) : (
-                  assignments.map((assignment) => (
-                    <tr key={assignment._id}>
-                      <td className="border p-3 text-center">{assignment.title}</td>
-
-                      <td className="border p-3 text-center">
-                        {assignment.subjectId?.subjectName}
-                      </td>
-
-                      <td className="border p-3 text-center">
-                        {new Date(assignment.dueDate).toLocaleDateString(
-                          "en-GB",
-                          {
-                            day: "2-digit",
-                            month: "short",
-                            year: "numeric",
-                          },
-                        )}
-                      </td>
-
-                      <td className="border p-3">
-                        <div className="flex justify-center gap-2">
-                          <button
-                            onClick={() => handleEdit(assignment)}
-                            className="bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-1 rounded"
-                          >
-                            Edit
-                          </button>
-
-                          <button
-                            onClick={() => handleDelete(assignment._id)}
-                            className="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded"
-                          >
-                            Delete
-                          </button>
-
-                          <button
-                            onClick={() =>
-                              navigate(
-                                `/teacher-submissions/${assignment._id}`,
-                                {
-                                  state: assignment,
-                                },
-                              )
-                            }
-                            className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded"
-                          >
-                            View Submissions
-                          </button>
-                        </div>
-                      </td>
+            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.35)]">
+              <h2 className="text-xl font-semibold text-slate-900 mb-4">
+                My Assignments
+              </h2>
+              <div className="overflow-x-auto rounded-2xl border border-slate-200">
+                <table className="min-w-full text-left text-sm">
+                  <thead className="bg-slate-50 text-slate-700">
+                    <tr>
+                      <th className="border px-4 py-3">Title</th>
+                      <th className="border px-4 py-3">Subject</th>
+                      <th className="border px-4 py-3">Due Date</th>
+                      <th className="border px-4 py-3">Action</th>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200">
+                    {assignments.length === 0 ? (
+                      <tr>
+                        <td
+                          colSpan="4"
+                          className="border px-4 py-10 text-center text-slate-500"
+                        >
+                          Select a class to view assignments.
+                        </td>
+                      </tr>
+                    ) : (
+                      assignments.map((assignment) => (
+                        <tr key={assignment._id} className="hover:bg-slate-50">
+                          <td className="border px-4 py-3 text-center">
+                            {assignment.title}
+                          </td>
+                          <td className="border px-4 py-3 text-center">
+                            {assignment.subjectId?.subjectName}
+                          </td>
+                          <td className="border px-4 py-3 text-center">
+                            {new Date(assignment.dueDate).toLocaleDateString(
+                              "en-GB",
+                              {
+                                day: "2-digit",
+                                month: "short",
+                                year: "numeric",
+                              },
+                            )}
+                          </td>
+                          <td className="border px-4 py-3">
+                            <div className="flex flex-wrap justify-center gap-2">
+                              <button
+                                onClick={() => handleEdit(assignment)}
+                                className="rounded-xl bg-amber-500 hover:bg-amber-600 px-3 py-2 text-xs font-semibold text-white"
+                              >
+                                Edit
+                              </button>
+                              <button
+                                onClick={() => handleDelete(assignment._id)}
+                                className="rounded-xl bg-rose-600 hover:bg-rose-700 px-3 py-2 text-xs font-semibold text-white"
+                              >
+                                Delete
+                              </button>
+                              <button
+                                onClick={() =>
+                                  navigate(
+                                    `/teacher-submissions/${assignment._id}`,
+                                    {
+                                      state: assignment,
+                                    },
+                                  )
+                                }
+                                className="rounded-xl bg-slate-900 hover:bg-slate-800 px-3 py-2 text-xs font-semibold text-white"
+                              >
+                                View Submissions
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </section>
           </div>
-        </div>
+        </main>
       </div>
     </div>
   );

@@ -1,10 +1,14 @@
-import { useEffect, useState } from "react";
+import {useEffect, useState} from "react";
+import { useNotification } from "../components/layout/NotificationProvider";
 import axios from "axios";
 import Sidebar from "../components/layout/Sidebar";
 import Navbar from "../components/layout/Navbar";
+import ModulePageHeader from "../components/layout/ModulePageHeader";
+import { Clock } from "lucide-react";
 
 const TimeSlots = () => {
   const [classes, setClasses] = useState([]);
+  const { showToast, confirmAction } = useNotification();
   const [slots, setSlots] = useState([]);
 
   const [classId, setClassId] = useState("");
@@ -28,7 +32,7 @@ const TimeSlots = () => {
     try {
       const token = localStorage.getItem("token");
 
-      const res = await axios.get("http://localhost:5000/api/classes/classes", {
+      const res = await axios.get("/api/classes/classes", {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -44,7 +48,7 @@ const TimeSlots = () => {
     try {
       const token = localStorage.getItem("token");
 
-      const res = await axios.get("http://localhost:5000/api/timetable-slots", {
+      const res = await axios.get("/api/timetable-slots", {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -61,7 +65,7 @@ const TimeSlots = () => {
       const token = localStorage.getItem("token");
 
       await axios.post(
-        "http://localhost:5000/api/timetable-slots/create",
+        "/api/timetable-slots/create",
         {
           classId,
           slotName,
@@ -76,7 +80,7 @@ const TimeSlots = () => {
         },
       );
 
-      window.alert("Time slot created successfully");
+      showToast("Time slot created successfully");
 
       setClassId("");
       setSlotName("");
@@ -86,7 +90,7 @@ const TimeSlots = () => {
 
       fetchSlots();
     } catch (error) {
-      window.alert(error.response?.data?.message || "Something went wrong");
+      showToast(error.response?.data?.message || "Something went wrong", "error");
     }
   };
 
@@ -94,19 +98,20 @@ const TimeSlots = () => {
     try {
       const token = localStorage.getItem("token");
 
-      if (!window.confirm("Delete this time slot?")) return;
+      const confirmed = await confirmAction("Confirm action", "Delete this time slot?");
+      if (!confirmed) return;
 
-      await axios.delete(`http://localhost:5000/api/timetable-slots/${id}`, {
+      await axios.delete(`/api/timetable-slots/${id}`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
       });
 
-      window.alert("Time slot deleted");
+      showToast("Time slot deleted");
 
       fetchSlots();
     } catch (error) {
-      window.alert(error.response?.data?.message || "Something went wrong");
+      showToast(error.response?.data?.message || "Something went wrong", "error");
     }
   };
 
@@ -131,7 +136,7 @@ const TimeSlots = () => {
       const token = localStorage.getItem("token");
 
       await axios.put(
-        `http://localhost:5000/api/timetable-slots/${editingId}`,
+        `/api/timetable-slots/${editingId}`,
         {
           slotName,
           startTime,
@@ -145,7 +150,7 @@ const TimeSlots = () => {
         },
       );
 
-      window.alert("Time slot updated successfully");
+      showToast("Time slot updated successfully");
 
       setEditingId(null);
       setIsEditing(false);
@@ -158,7 +163,7 @@ const TimeSlots = () => {
 
       fetchSlots();
     } catch (error) {
-      window.alert(error.response?.data?.message || "Something went wrong");
+      showToast(error.response?.data?.message || "Something went wrong", "error");
     }
   };
 
@@ -176,13 +181,13 @@ const TimeSlots = () => {
   const handleGenerateDefaultSlots = async () => {
     try {
       if (!classId) {
-        return alert("Please select a class");
+        return showToast("Please select a class", "error");
       }
 
       const token = localStorage.getItem("token");
 
       await axios.post(
-        "http://localhost:5000/api/timetable-slots/generate-default",
+        "/api/timetable-slots/generate-default",
         {
           classId,
         },
@@ -193,39 +198,53 @@ const TimeSlots = () => {
         },
       );
 
-      alert("Default slots generated successfully");
+      showToast("Default slots generated successfully");
 
       fetchSlots();
     } catch (error) {
-      alert(error.response?.data?.message || "Something went wrong");
+      showToast(error.response?.data?.message || "Something went wrong", "error");
     }
   };
 
   const filteredSlots = filterClass
     ? slots.filter((slot) => slot.classId?._id === filterClass)
     : slots;
-
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-screen bg-slate-100">
       <Sidebar />
 
       <div className="flex-1">
         <Navbar />
 
-        <div className="p-6">
-          <h1 className="text-3xl font-bold mb-6">Time Slot Management</h1>
+        <main className="bg-[linear-gradient(180deg,#f8fafc_0%,#f1f5f9_100%)] p-4 md:p-6 lg:p-8">
+          <ModulePageHeader
+            eyebrow="Timetable"
+            title="Time Slot Management"
+            subtitle="Manage time slots for classes"
+            icon={Clock}
+            badgeLabel="Slots"
+          />
 
-          <div className="bg-white rounded-lg shadow p-6 mb-6">
-            <h2 className="text-2xl font-semibold mb-5">Create Time Slot</h2>
+          <section className="rounded-2xl border border-slate-200 bg-white p-5 md:p-6 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)] mb-6">
+            <div className="flex items-start gap-4 mb-4">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-white">
+                <Clock className="h-5 w-5" />
+              </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               <div>
-                <label className="block font-semibold mb-2">Class</label>
+                <h2 className="text-lg font-semibold text-slate-900">Create Time Slot</h2>
+                <p className="text-sm text-slate-500">Add a time slot for a specific class</p>
+              </div>
+            </div>
+
+            <div className="grid gap-6 xl:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
+              <div>
+                <label className="block text-sm font-medium text-slate-900 mb-2">Class</label>
 
                 <select
                   value={classId}
                   onChange={(e) => setClassId(e.target.value)}
-                  className="border rounded-lg p-3 w-full"
+                  className="rounded-xl border-slate-200 bg-slate-50 focus:ring-slate-200 border p-3 w-full"
                 >
                   <option value="">Select Class</option>
 
@@ -237,60 +256,64 @@ const TimeSlots = () => {
                 </select>
               </div>
 
-              <div>
-                <label className="block font-semibold mb-2">Slot Name</label>
+              <div className="grid gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-slate-900 mb-2">Slot Name</label>
 
-                <input
-                  type="text"
-                  placeholder="Period 1"
-                  value={slotName}
-                  onChange={(e) => setSlotName(e.target.value)}
-                  className="border rounded-lg p-3 w-full"
-                />
-              </div>
+                  <input
+                    type="text"
+                    placeholder="Period 1"
+                    value={slotName}
+                    onChange={(e) => setSlotName(e.target.value)}
+                    className="rounded-xl border-slate-200 bg-slate-50 focus:ring-slate-200 border p-3 w-full"
+                  />
+                </div>
 
-              <div>
-                <label className="block font-semibold mb-2">Type</label>
+                <div>
+                  <label className="block text-sm font-medium text-slate-900 mb-2">Type</label>
 
-                <select
-                  value={type}
-                  onChange={(e) => setType(e.target.value)}
-                  className="border rounded-lg p-3 w-full"
-                >
-                  <option value="period">Period</option>
-                  <option value="assembly">Assembly</option>
-                  <option value="break">Break</option>
-                  <option value="lunch">Lunch</option>
-                </select>
-              </div>
+                  <select
+                    value={type}
+                    onChange={(e) => setType(e.target.value)}
+                    className="rounded-xl border-slate-200 bg-slate-50 focus:ring-slate-200 border p-3 w-full"
+                  >
+                    <option value="period">Period</option>
+                    <option value="assembly">Assembly</option>
+                    <option value="break">Break</option>
+                    <option value="lunch">Lunch</option>
+                  </select>
+                </div>
 
-              <div>
-                <label className="block font-semibold mb-2">Start Time</label>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-slate-900 mb-2">Start Time</label>
 
-                <input
-                  type="time"
-                  value={startTime}
-                  onChange={(e) => setStartTime(e.target.value)}
-                  className="border rounded-lg p-3 w-full"
-                />
-              </div>
+                    <input
+                      type="time"
+                      value={startTime}
+                      onChange={(e) => setStartTime(e.target.value)}
+                      className="rounded-xl border-slate-200 bg-slate-50 focus:ring-slate-200 border p-3 w-full"
+                    />
+                  </div>
 
-              <div>
-                <label className="block font-semibold mb-2">End Time</label>
+                  <div>
+                    <label className="block text-sm font-medium text-slate-900 mb-2">End Time</label>
 
-                <input
-                  type="time"
-                  value={endTime}
-                  onChange={(e) => setEndTime(e.target.value)}
-                  className="border rounded-lg p-3 w-full"
-                />
+                    <input
+                      type="time"
+                      value={endTime}
+                      onChange={(e) => setEndTime(e.target.value)}
+                      className="rounded-xl border-slate-200 bg-slate-50 focus:ring-slate-200 border p-3 w-full"
+                    />
+                  </div>
+                </div>
               </div>
             </div>
 
             <div className="flex gap-3 mt-6">
               <button
                 onClick={isEditing ? handleUpdateSlot : handleCreateSlot}
-                className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg"
+                className="bg-slate-900 hover:bg-slate-800 text-white rounded-xl px-6 py-3 transition"
               >
                 {isEditing ? "Update Time Slot" : "Create Time Slot"}
               </button>
@@ -298,7 +321,7 @@ const TimeSlots = () => {
               {isEditing && (
                 <button
                   onClick={handleCancelEdit}
-                  className="bg-gray-500 hover:bg-gray-600 text-white px-6 py-3 rounded-lg"
+                  className="border bg-white rounded-xl px-6 py-3"
                 >
                   Cancel
                 </button>
@@ -306,24 +329,33 @@ const TimeSlots = () => {
 
               <button
                 onClick={handleGenerateDefaultSlots}
-                className="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg"
+                className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl px-6 py-3"
               >
                 Generate Default Slots
               </button>
             </div>
-          </div>
+          </section>
 
-          <div className="bg-white rounded-lg shadow p-6">
-            <div className="flex justify-between items-center mb-5">
-              <h2 className="text-2xl font-semibold">Time Slots</h2>
+          <section className="rounded-2xl border border-slate-200 bg-white p-5 md:p-6 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
+            <div className="flex items-start justify-between mb-5">
+              <div className="flex items-center gap-4">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-white">
+                  <Clock className="h-5 w-5" />
+                </div>
+
+                <div>
+                  <h2 className="text-lg font-semibold text-slate-900">Time Slots</h2>
+                  <p className="text-sm text-slate-500">List of slots across classes</p>
+                </div>
+              </div>
 
               <div className="flex items-center gap-3">
-                <label className="font-medium">Class</label>
+                <label className="text-sm font-medium text-slate-900">Class</label>
 
                 <select
                   value={filterClass}
                   onChange={(e) => setFilterClass(e.target.value)}
-                  className="border rounded-lg p-2 w-56"
+                  className="rounded-xl border-slate-200 bg-slate-50 focus:ring-slate-200 border px-3 py-2 w-56"
                 >
                   <option value="">All Classes</option>
 
@@ -337,46 +369,44 @@ const TimeSlots = () => {
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-gray-100">
+              <table className="min-w-full text-left text-sm">
+                <thead className="bg-slate-50">
                   <tr>
-                    <th className="p-3 text-center">Class</th>
-                    <th className="p-3 text-center">Slot</th>
-                    <th className="p-3 text-center">Type</th>
-                    <th className="p-3 text-center">Start</th>
-                    <th className="p-3 text-center">End</th>
-                    <th className="p-3 text-center">Action</th>
+                    <th className="p-3 text-center text-sm font-medium text-slate-900">Class</th>
+                    <th className="p-3 text-center text-sm font-medium text-slate-900">Slot</th>
+                    <th className="p-3 text-center text-sm font-medium text-slate-900">Type</th>
+                    <th className="p-3 text-center text-sm font-medium text-slate-900">Start</th>
+                    <th className="p-3 text-center text-sm font-medium text-slate-900">End</th>
+                    <th className="p-3 text-center text-sm font-medium text-slate-900">Action</th>
                   </tr>
                 </thead>
 
-                <tbody>
+                <tbody className="divide-y divide-slate-200">
                   {filteredSlots.map((slot) => (
-                    <tr key={slot._id} className="border-b hover:bg-gray-50">
-                      <td className="p-3 text-center">
+                    <tr key={slot._id} className="hover:bg-slate-50">
+                      <td className="p-3 text-center text-slate-600">
                         {slot.classId?.className} - {slot.classId?.section}
                       </td>
 
-                      <td className="p-3 text-center">{slot.slotName}</td>
+                      <td className="p-3 text-center text-slate-600">{slot.slotName}</td>
 
-                      <td className="p-3 text-center capitalize">
-                        {slot.type}
-                      </td>
+                      <td className="p-3 text-center text-slate-600 capitalize">{slot.type}</td>
 
-                      <td className="p-3 text-center">{slot.startTime}</td>
+                      <td className="p-3 text-center text-slate-600">{slot.startTime}</td>
 
-                      <td className="p-3 text-center">{slot.endTime}</td>
+                      <td className="p-3 text-center text-slate-600">{slot.endTime}</td>
 
                       <td className="p-3 text-center">
                         <button
                           onClick={() => handleEdit(slot)}
-                          className="bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded mr-2"
+                          className="bg-amber-500 hover:bg-amber-600 text-white rounded-xl px-4 py-2 mr-2"
                         >
                           Edit
                         </button>
 
                         <button
                           onClick={() => handleDeleteSlot(slot._id)}
-                          className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded"
+                          className="bg-rose-600 hover:bg-rose-700 text-white rounded-xl px-4 py-2"
                         >
                           Delete
                         </button>
@@ -386,11 +416,14 @@ const TimeSlots = () => {
                 </tbody>
               </table>
             </div>
-          </div>
-        </div>
+          </section>
+        </main>
       </div>
     </div>
   );
 };
 
 export default TimeSlots;
+
+
+

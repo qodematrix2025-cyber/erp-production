@@ -2,19 +2,57 @@ import User from "../models/user.js";
 import bcrypt, { hashSync } from "bcryptjs";
 import jwt from "jsonwebtoken";
 
+
+
+export const createSuperAdmin = async (req, res) => {
+  try {
+    const { name, email, password } = req.body;
+
+    // Check if a super admin already exists
+    const existingSuperAdmin = await User.findOne({ role: "superAdmin" });
+
+    if (existingSuperAdmin) {
+      return res.status(400).json({
+        message: "Super Admin already exists",
+      });
+    }
+
+    // Hash password
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    // Create user
+    const superAdmin = await User.create({
+      name,
+      email,
+      password: hashedPassword,
+      role: "superAdmin",
+    });
+
+    res.status(201).json({
+      message: "Super Admin created successfully",
+      user: superAdmin,
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: error.message,
+    });
+  }
+};
+
 export const loginUser = async (req, res) => {
   try {
     const { email, password } = req.body;
 
     // Check user exists
     const user = await User.findOne({ email });
-
+console.log("Email received:", email);
     if (!user) {
       return res.status(404).json({
         message: "User not found",
       });
     }
 
+    
     // Compare password
     const isMatch = await bcrypt.compare(password, user.password);
 
@@ -47,6 +85,141 @@ export const loginUser = async (req, res) => {
         name: user.name,
         role: user.role,
       },
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: error.message,
+    });
+  }
+};
+
+export const getMe = async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id)
+      .select("-password")
+      .populate("schoolId", "schoolName");
+
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found",
+      });
+    }
+
+    res.status(200).json(user);
+  } catch (error) {
+    res.status(500).json({
+      message: error.message,
+    });
+  }
+};
+
+export const changePassword = async (req, res) => {
+  try {
+    const { currentPassword, newPassword } = req.body;
+
+    // Validation
+    if (!currentPassword || !newPassword) {
+      return res.status(400).json({
+        message: "Current password and new password are required",
+      });
+    }
+
+    // Find logged-in user
+    const user = await User.findById(req.user.id);
+
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found",
+      });
+    }
+
+    // Check current password
+    const isMatch = await bcrypt.compare(currentPassword, user.password);
+
+    if (!isMatch) {
+      return res.status(400).json({
+        message: "Current password is incorrect",
+      });
+    }
+
+    // Prevent same password
+    if (currentPassword === newPassword) {
+      return res.status(400).json({
+        message: "New password cannot be the same as current password",
+      });
+    }
+
+    // Hash new password
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+    // Update password
+    user.password = hashedPassword;
+
+    await user.save();
+
+    res.status(200).json({
+      message: "Password changed successfully",
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: error.message,
+    });
+  }
+};
+
+export const resetPassword = async (req, res) => {
+  try {
+    const { userId } = req.params;
+    const temporaryPassword = req.body.temporaryPassword?.trim();
+
+    if (!temporaryPassword) {
+      return res.status(400).json({
+        message: "Temporary password is required",
+      });
+    }
+
+    // User whose password will be reset
+    const user = await User.findById(userId);
+
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found",
+      });
+    }
+
+    if (req.user.role === "superAdmin") {
+      if (user.role !== "admin") {
+        return res.status(403).json({
+          message: "Super Admin can only reset Admin passwords",
+        });
+      }
+    }
+
+    if (req.user.role === "admin") {
+      if (!["teacher", "student", "parent"].includes(user.role)) {
+        return res.status(403).json({
+          message: "Admin can only reset Teacher, Student and Parent passwords",
+        });
+      }
+
+      // Same school check
+      if (user.schoolId.toString() !== req.user.schoolId.toString()) {
+        return res.status(403).json({
+          message: "You cannot reset password of another school's user",
+        });
+      }
+    }
+
+    // Hash temporary password
+    const hashedPassword = await bcrypt.hash(temporaryPassword, 10);
+
+    user.password = hashedPassword;
+
+    await user.save();
+
+    res.status(200).json({
+      message:
+        "Password reset successfully. Share the temporary password with the user.",
     });
   } catch (error) {
     res.status(500).json({

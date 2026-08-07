@@ -1,11 +1,15 @@
 import Select from "react-select";
-import { useEffect, useState } from "react";
+import { useNotification } from "../components/layout/NotificationProvider";
+import {useEffect, useState} from "react";
 import axios from "axios";
 import Sidebar from "../components/layout/Sidebar";
 import Navbar from "../components/layout/Navbar";
+import ModulePageHeader from "../components/layout/ModulePageHeader";
+import { CalendarDays } from "lucide-react";
 
 const Timetable = () => {
   const [timetable, setTimetable] = useState([]);
+  const { showToast, confirmAction } = useNotification();
 
   const [classes, setClasses] = useState([]);
 
@@ -51,7 +55,7 @@ const Timetable = () => {
     try {
       const token = localStorage.getItem("token");
 
-      const res = await axios.get("http://localhost:5000/api/classes/classes", {
+      const res = await axios.get("/api/classes/classes", {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -67,7 +71,7 @@ const Timetable = () => {
     try {
       const token = localStorage.getItem("token");
 
-      const res = await axios.get("http://localhost:5000/api/subjects", {
+      const res = await axios.get("/api/subjects", {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -83,7 +87,7 @@ const Timetable = () => {
     try {
       const token = localStorage.getItem("token");
 
-      const res = await axios.get("http://localhost:5000/api/auth/teachers", {
+      const res = await axios.get("/api/auth/teachers", {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -100,7 +104,7 @@ const Timetable = () => {
       const token = localStorage.getItem("token");
 
       const res = await axios.get(
-        `http://localhost:5000/api/timetable-slots?classId=${classId}`,
+        `/api/timetable-slots?classId=${classId}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -119,7 +123,7 @@ const Timetable = () => {
       const token = localStorage.getItem("token");
 
       await axios.post(
-        "http://localhost:5000/api/timetable/create",
+        "/api/timetable/create",
         {
           classId,
           subjectId,
@@ -146,7 +150,7 @@ const Timetable = () => {
       setDay("");
       setSlotId("");
     } catch (error) {
-      alert(error.response?.data?.message || "Something went wrong");
+      showToast(error.response?.data?.message || "Something went wrong", "error");
     }
   };
 
@@ -154,7 +158,7 @@ const Timetable = () => {
     try {
       const token = localStorage.getItem("token");
 
-      await axios.delete(`http://localhost:5000/api/timetable/${id}`, {
+      await axios.delete(`/api/timetable/${id}`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -163,7 +167,7 @@ const Timetable = () => {
       fetchClassTimetable(selectedClass);
       fetchSlots(selectedClass);
     } catch (error) {
-      alert(error.response?.data?.message || "Something went wrong");
+      showToast(error.response?.data?.message || "Something went wrong", "error");
     }
   };
 
@@ -196,7 +200,7 @@ const Timetable = () => {
       const token = localStorage.getItem("token");
 
       await axios.put(
-        `http://localhost:5000/api/timetable/${editingId}`,
+        `/api/timetable/${editingId}`,
         {
           classId,
           subjectId,
@@ -211,7 +215,7 @@ const Timetable = () => {
         },
       );
 
-      alert("Timetable updated successfully");
+      showToast("Timetable updated successfully");
 
       fetchClassTimetable(classId);
       setSelectedClass(classId);
@@ -225,7 +229,7 @@ const Timetable = () => {
       setDay("");
       setSlotId("");
     } catch (error) {
-      alert(error.response?.data?.message || "Something went wrong");
+      showToast(error.response?.data?.message || "Something went wrong", "error");
     }
   };
 
@@ -247,7 +251,7 @@ const Timetable = () => {
       const token = localStorage.getItem("token");
 
       const res = await axios.get(
-        `http://localhost:5000/api/timetable/class/${classId}`,
+        `/api/timetable/class/${classId}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -297,23 +301,39 @@ const Timetable = () => {
     "Saturday",
   ];
 
-  
-
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-screen bg-slate-100">
       <Sidebar />
 
       <div className="flex-1">
         <Navbar />
 
-        <div className="p-6">
-          <h1 className="text-3xl font-bold mb-6">Timetable Management</h1>
+        <main className="bg-[linear-gradient(180deg,#f8fafc_0%,#f1f5f9_100%)] p-4 md:p-6 lg:p-8">
+          <ModulePageHeader
+            eyebrow="Timetable"
+            title="Timetable Management"
+            subtitle="Add and view class timetables"
+            icon={CalendarDays}
+            badgeLabel="Schedule"
+          />
 
-          {/* Form */}
-          <div className="bg-white rounded-lg shadow p-6 mb-6">
-            <h2 className="text-2xl font-semibold mb-5">Add Timetable</h2>
+          <section className="rounded-2xl border border-slate-200 bg-white p-5 md:p-6 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)] mb-6">
+            <div className="flex items-start gap-4 mb-4">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-white">
+                <CalendarDays className="h-5 w-5" />
+              </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div>
+                <h2 className="text-lg font-semibold text-slate-900">
+                  Add Timetable
+                </h2>
+                <p className="text-sm text-slate-500">
+                  Add timetable entries for classes
+                </p>
+              </div>
+            </div>
+
+            <div className="grid gap-6 xl:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
               {/* Class */}
 
               <div>
@@ -343,7 +363,7 @@ const Timetable = () => {
 
                     setFilteredSubjects(classSubjects);
                   }}
-                  className="border rounded-lg p-3 w-full"
+                  className="rounded-xl border-slate-200 bg-slate-50 focus:ring-slate-200 border px-3 py-2 w-full"
                 >
                   <option value="">Select Class</option>
 
@@ -356,7 +376,6 @@ const Timetable = () => {
               </div>
 
               {/* Subject */}
-
               <div>
                 <label className="block font-semibold mb-2">Subject</label>
 
@@ -364,7 +383,7 @@ const Timetable = () => {
                   value={subjectId}
                   onChange={(e) => setSubjectId(e.target.value)}
                   disabled={!classId}
-                  className="border rounded-lg p-3 w-full disabled:bg-gray-100"
+                  className="rounded-xl border-slate-200 bg-slate-50 focus:ring-slate-200 border px-3 py-2 w-full disabled:bg-slate-100"
                 >
                   <option value="">
                     {classId ? "Select Subject" : "Select Class First"}
@@ -376,15 +395,9 @@ const Timetable = () => {
                     </option>
                   ))}
                 </select>
-                {classId && filteredSubjects.length === 0 && (
-                  <p className="text-red-500 text-sm mt-2">
-                    No subjects available for this class.
-                  </p>
-                )}
               </div>
 
               {/* Teacher */}
-
               <div>
                 <label className="block font-semibold mb-2">Teacher</label>
 
@@ -408,14 +421,13 @@ const Timetable = () => {
               </div>
 
               {/* Day */}
-
               <div>
                 <label className="block font-semibold mb-2">Day</label>
 
                 <select
                   value={day}
                   onChange={(e) => setDay(e.target.value)}
-                  className="border rounded-lg p-3 w-full"
+                  className="rounded-xl border-slate-200 bg-slate-50 focus:ring-slate-200 border px-3 py-2 w-full"
                 >
                   <option value="">Select Day</option>
 
@@ -427,13 +439,15 @@ const Timetable = () => {
                   <option>Saturday</option>
                 </select>
               </div>
+
+              {/* Time Slot */}
               <div>
                 <label className="block font-semibold mb-2">Time Slot</label>
 
                 <select
                   value={slotId}
                   onChange={(e) => setSlotId(e.target.value)}
-                  className="border rounded-lg p-3 w-full"
+                  className="rounded-xl border-slate-200 bg-slate-50 focus:ring-slate-200 border px-3 py-2 w-full"
                 >
                   <option value="">Select Time Slot</option>
 
@@ -449,7 +463,7 @@ const Timetable = () => {
             <div className="flex gap-3 mt-6">
               <button
                 onClick={isEditing ? handleUpdateTimetable : handleAddTimetable}
-                className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg"
+                className="bg-slate-900 hover:bg-slate-800 text-white rounded-xl px-6 py-3"
               >
                 {isEditing ? "Update Timetable" : "Add Timetable"}
               </button>
@@ -457,22 +471,26 @@ const Timetable = () => {
               {isEditing && (
                 <button
                   onClick={handleCancelEdit}
-                  className="bg-gray-500 hover:bg-gray-600 text-white px-6 py-3 rounded-lg"
+                  className="border bg-white rounded-xl px-6 py-3"
                 >
                   Cancel
                 </button>
               )}
             </div>
-          </div>
+          </section>
 
           {/* Timetable Entries */}
 
-          <div className="bg-white rounded-lg shadow p-6 mb-8">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 md:p-6 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)] mb-8">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-5">
-              <h2 className="text-2xl font-semibold">Timetable Entries</h2>
+              <h2 className="text-lg font-semibold text-slate-900">
+                Timetable Entries
+              </h2>
 
               <div className="flex items-center gap-3">
-                <label className="font-medium">Class</label>
+                <label className="text-sm font-medium text-slate-900">
+                  Class
+                </label>
 
                 <select
                   value={selectedClass}
@@ -492,7 +510,7 @@ const Timetable = () => {
                     fetchSlots(value);
                     fetchClassTimetable(value);
                   }}
-                  className="border rounded-lg p-3 w-64"
+                  className="rounded-xl border-slate-200 bg-slate-50 focus:ring-slate-200 border p-3 w-64"
                 >
                   <option value="">Select Class</option>
 
@@ -506,8 +524,8 @@ const Timetable = () => {
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-gray-100">
+              <table className="min-w-full text-left text-sm">
+                <thead className="bg-slate-50">
                   <tr>
                     <th className="p-3 text-center">Class</th>
 
@@ -525,9 +543,9 @@ const Timetable = () => {
                   </tr>
                 </thead>
 
-                <tbody>
+                <tbody className="divide-y divide-slate-200">
                   {timetable.map((item) => (
-                    <tr key={item._id} className="border-b hover:bg-gray-50">
+                    <tr key={item._id} className="hover:bg-slate-50">
                       <td className="p-3 text-center">
                         {item.classId?.className} - {item.classId?.section}
                       </td>
@@ -549,14 +567,14 @@ const Timetable = () => {
                       <td className="p-3 text-center">
                         <button
                           onClick={() => handleEditTimetable(item)}
-                          className="bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded mr-2"
+                          className="bg-amber-500 hover:bg-amber-600 text-white rounded-xl px-4 py-2 mr-2"
                         >
                           Edit
                         </button>
 
                         <button
                           onClick={() => handleDeleteTimetable(item._id)}
-                          className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded"
+                          className="bg-rose-600 hover:bg-rose-700 text-white rounded-xl px-4 py-2"
                         >
                           Delete
                         </button>
@@ -566,12 +584,12 @@ const Timetable = () => {
                 </tbody>
               </table>
             </div>
-            <hr className="my-8 border-gray-200" />
+            <hr className="my-8 border-slate-200" />
             <div className="flex justify-between items-center mb-6">
               <h2 className="text-2xl font-bold">
                 Weekly Timetable
                 {weeklyClassName && (
-                  <span className="text-lg text-gray-500 ml-2">
+                  <span className="text-lg text-slate-500 ml-2">
                     ({weeklyClassName})
                   </span>
                 )}
@@ -579,14 +597,14 @@ const Timetable = () => {
 
               <button
                 onClick={() => window.print()}
-                className="bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded-lg"
+                className="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2 rounded-xl"
               >
                 Print
               </button>
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full border border-gray-300">
-                <thead className="bg-indigo-600 text-white">
+              <table className="min-w-full text-left text-sm border border-slate-200">
+                <thead className="bg-slate-50 text-slate-900">
                   <tr>
                     <th className="border p-3">Time</th>
 
@@ -604,7 +622,7 @@ const Timetable = () => {
                       <td className="border p-3 font-semibold text-center">
                         <div>{slot.slotName}</div>
 
-                        <div className="text-xs text-gray-500">
+                        <div className="text-xs text-slate-500">
                           {slot.startTime} - {slot.endTime}
                         </div>
                       </td>
@@ -628,7 +646,7 @@ const Timetable = () => {
                                 }
                               </p>
 
-                              <p className="text-xs text-gray-500">
+                              <p className="text-xs text-slate-500">
                                 {
                                   weeklyTimetable[day][slot.startTime].teacherId
                                     ?.name
@@ -647,18 +665,18 @@ const Timetable = () => {
             </div>
 
             {selectedClass === "" && (
-              <p className="text-center py-4 text-gray-500">
+              <p className="text-center py-4 text-slate-500">
                 Select a class to view timetable entries.
               </p>
             )}
 
             {selectedClass !== "" && timetable.length === 0 && (
-              <p className="text-center py-4 text-gray-500">
+              <p className="text-center py-4 text-slate-500">
                 No timetable entries found for this class.
               </p>
             )}
           </div>
-        </div>
+        </main>
       </div>
     </div>
   );

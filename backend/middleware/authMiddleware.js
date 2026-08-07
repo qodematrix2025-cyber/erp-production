@@ -1,36 +1,27 @@
 import jwt from "jsonwebtoken";
 
 const authMiddleware = (req, res, next) => {
+  try {
+    const authHeader = req.headers.authorization;
 
-   try {
-
-      const token = req.headers.authorization;
-
-      if(!token){
-         return res.status(401).json({
-            message: "No token provided"
-         });
-      }
-
-      const actualToken = token.split(" ")[1];
-
-      const decoded = jwt.verify(
-         actualToken,
-         process.env.JWT_SECRET
-      );
-
-      req.user = decoded;
-
-      next();
-
-   } catch (error) {
-
-      res.status(401).json({
-         message: "Invalid token"
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+      return res.status(401).json({
+        message: "No token provided",
       });
+    }
 
-   }
+    const actualToken = authHeader.split(" ")[1];
 
+    const decoded = jwt.verify(actualToken, process.env.JWT_SECRET);
+
+    req.user = decoded;
+
+    next();
+  } catch (error) {
+    res.status(401).json({
+      message: "Invalid token",
+    });
+  }
 };
 
 export default authMiddleware;

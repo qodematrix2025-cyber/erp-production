@@ -159,9 +159,7 @@ export const getMyChildAttendance = async (req, res) => {
         ? "0.00"
         : ((present / totalClasses) * 100).toFixed(2);
 
-    // ==========================
-    // Subject-wise Attendance
-    // ==========================
+   
 
     const subjectMap = {};
 
@@ -296,8 +294,31 @@ export const getMyChildBooks = async (req, res) => {
       .populate("bookId", "title author isbn")
       .sort({ issueDate: -1 });
 
+    const today = new Date();
+
+    const updatedBooks = books.map((book) => {
+      let currentFine = book.fineAmount;
+
+      if (
+        book.status === "issued" &&
+        book.dueDate &&
+        book.dueDate < today
+      ) {
+        const overdueDays = Math.ceil(
+          (today - book.dueDate) / (1000 * 60 * 60 * 24)
+        );
+
+        currentFine = overdueDays * 10;
+      }
+
+      return {
+        ...book.toObject(),
+        currentFine,
+      };
+    });
+
     res.status(200).json({
-      books,
+      books: updatedBooks,
     });
   } catch (error) {
     res.status(500).json({

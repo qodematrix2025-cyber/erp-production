@@ -1,7 +1,11 @@
 import express from "express";
 import {
+  createSuperAdmin,
   loginUser,
+  getMe,
   createAdmin,
+  changePassword,
+  resetPassword,
   createTeacher,
   createStudent,
   createParent,
@@ -25,14 +29,25 @@ import authorizeRoles from "../middleware/roleMiddleware.js";
 
 const router = express.Router();
 
+
+router.post("/setup", createSuperAdmin);
+
 router.post("/login", loginUser);
 
-router.get("/me", authMiddleware, (req, res) => {
-  res.status(200).json({
-    message: "Protected route accessed",
-    user: req.user,
-  });
-});
+router.get("/me", authMiddleware, getMe);
+
+router.put(
+  "/change-password",
+  authMiddleware,
+  changePassword
+);
+
+router.put(
+  "/reset-password/:userId",
+  authMiddleware,
+  authorizeRoles("superAdmin", "admin"),
+  resetPassword
+);
 
 router.get(
   "/super-admin",

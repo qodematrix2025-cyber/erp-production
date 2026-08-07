@@ -1,7 +1,9 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
+import { GraduationCap, Search, ScrollText } from "lucide-react";
 import Sidebar from "../components/layout/Sidebar";
 import Navbar from "../components/layout/Navbar";
+import ModulePageHeader from "../components/layout/ModulePageHeader";
 
 const Marks = () => {
   const [marksRecords, setMarksRecords] = useState([]);
@@ -22,7 +24,7 @@ const Marks = () => {
       if (selectedStudent) params.studentId = selectedStudent;
       if (examType) params.examType = examType;
 
-      const res = await axios.get("http://localhost:5000/api/marks/all", {
+      const res = await axios.get("/api/marks/all", {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -39,7 +41,7 @@ const Marks = () => {
     try {
       const token = localStorage.getItem("token");
 
-      const res = await axios.get("http://localhost:5000/api/classes/classes", {
+      const res = await axios.get("/api/classes/classes", {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -56,7 +58,7 @@ const Marks = () => {
       const token = localStorage.getItem("token");
 
       const res = await axios.get(
-        `http://localhost:5000/api/auth/students/class/${classId}`,
+        `/api/auth/students/class/${classId}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -76,25 +78,39 @@ const Marks = () => {
   }, []);
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-screen bg-slate-100">
       <Sidebar />
 
       <div className="flex-1">
         <Navbar />
 
-        <div className="p-6">
-          <div className="mb-6">
-            <h1 className="text-3xl font-bold">All Marks</h1>
+        <main className="bg-[linear-gradient(180deg,#f8fafc_0%,#f1f5f9_100%)] p-4 md:p-6 lg:p-8">
+          <ModulePageHeader
+            eyebrow="Academics"
+            title="All Marks"
+            subtitle="Browse marks records using the shared report filter layout."
+            icon={ScrollText}
+            badgeLabel="Marks view"
+          />
 
-            <p className="text-gray-500 mt-1">
-              Total Records: {marksRecords.length}
-            </p>
-          </div>
+          <section className="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)] md:p-6">
+            <div className="mb-4 flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-white">
+                <GraduationCap size={18} />
+              </div>
 
-          <div className="bg-white rounded-lg shadow p-6 mb-6">
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-              {/* Class */}
+              <div>
+                <h2 className="text-lg font-semibold text-slate-900">
+                  Search Marks Records
+                </h2>
+                <p className="text-sm text-slate-500">
+                  Filter by class, student, or exam type to review every mark
+                  entry.
+                </p>
+              </div>
+            </div>
 
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
               <select
                 value={selectedClass}
                 onChange={(e) => {
@@ -106,10 +122,10 @@ const Marks = () => {
                   if (classId) {
                     fetchStudents(classId);
                   } else {
-                    setStudents([]); // Clear student dropdown when "All Classes" is selected
+                    setStudents([]);
                   }
                 }}
-                className="border rounded-lg p-3"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition duration-200 focus:border-slate-300 focus:bg-white focus:ring-4 focus:ring-slate-200"
               >
                 <option value="">All Classes</option>
 
@@ -120,12 +136,10 @@ const Marks = () => {
                 ))}
               </select>
 
-              {/* Student */}
-
               <select
                 value={selectedStudent}
                 onChange={(e) => setSelectedStudent(e.target.value)}
-                className="border rounded-lg p-3"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition duration-200 focus:border-slate-300 focus:bg-white focus:ring-4 focus:ring-slate-200"
               >
                 <option value="">All Students</option>
 
@@ -136,12 +150,10 @@ const Marks = () => {
                 ))}
               </select>
 
-              {/* Exam */}
-
               <select
                 value={examType}
                 onChange={(e) => setExamType(e.target.value)}
-                className="border rounded-lg p-3"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition duration-200 focus:border-slate-300 focus:bg-white focus:ring-4 focus:ring-slate-200"
               >
                 <option value="">All Exams</option>
                 <option value="unit-test">Unit Test</option>
@@ -149,82 +161,91 @@ const Marks = () => {
                 <option value="final">Final</option>
               </select>
 
-              {/* Button */}
-
               <button
                 onClick={fetchMarks}
-                className="bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-[0_12px_24px_-14px_rgba(15,23,42,0.8)] transition duration-200 hover:-translate-y-0.5 hover:bg-slate-800"
               >
+                <Search size={16} />
                 Search
               </button>
             </div>
-          </div>
+          </section>
 
-          <div className="bg-white rounded-lg shadow p-4 overflow-x-auto">
-            <h2 className="text-xl font-bold pb-4 border-b">Marks Records</h2>
+          <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
+            <div className="border-b border-slate-200 px-4 py-4 md:px-5">
+              <h2 className="text-lg font-semibold text-slate-900">
+                Marks Records
+              </h2>
+              <p className="text-sm text-slate-500">
+                Total Records: {marksRecords.length}
+              </p>
+            </div>
 
-            <table className="w-full">
-              <thead>
-                <tr className="bg-gray-100">
-                  <th className="p-3 text-center">#</th>
-                  <th className="p-3 text-center">Student</th>
+            <div className="overflow-x-auto">
+              <table className="min-w-full text-left text-sm">
+                <thead className="bg-slate-50 text-slate-600">
+                  <tr>
+                    <th className="px-4 py-3 font-semibold">#</th>
+                    <th className="px-4 py-3 font-semibold">Student</th>
+                    <th className="px-4 py-3 font-semibold">Subject</th>
+                    <th className="px-4 py-3 font-semibold">Teacher</th>
+                    <th className="px-4 py-3 font-semibold">Class</th>
+                    <th className="px-4 py-3 font-semibold">Exam</th>
+                    <th className="px-4 py-3 font-semibold">Marks</th>
+                  </tr>
+                </thead>
 
-                  <th className="p-3 text-center">Subject</th>
+                <tbody className="divide-y divide-slate-200 bg-white">
+                  {marksRecords.length > 0 ? (
+                    marksRecords.map((item, index) => (
+                      <tr
+                        key={item._id}
+                        className="transition duration-200 hover:bg-slate-50/80"
+                      >
+                        <td className="px-4 py-3 font-medium text-slate-800">
+                          {index + 1}
+                        </td>
 
-                  <th className="p-3 text-center">Teacher</th>
+                        <td className="px-4 py-3 text-slate-700">
+                          {item.studentId?.name}
+                        </td>
 
-                  <th className="p-3 text-center">Class</th>
+                        <td className="px-4 py-3 text-slate-700">
+                          {item.subjectId?.subjectName}
+                        </td>
 
-                  <th className="p-3 text-center">Exam</th>
+                        <td className="px-4 py-3 text-slate-700">
+                          {item.teacherId?.name}
+                        </td>
 
-                  <th className="p-3 text-center">Marks</th>
-                </tr>
-              </thead>
+                        <td className="px-4 py-3 text-slate-600">
+                          {item.classId?.className} - {item.classId?.section}
+                        </td>
 
-              <tbody>
-                {marksRecords.length > 0 ? (
-                  marksRecords.map((item, index) => (
-                    <tr key={item._id} className="border-b hover:bg-gray-50">
-                      <td className="p-3 text-center font-medium">
-                        {index + 1}
-                      </td>
+                        <td className="px-4 py-3 capitalize text-slate-600">
+                          {item.examType}
+                        </td>
 
-                      <td className="p-3 text-center">
-                        {item.studentId?.name}
-                      </td>
-
-                      <td className="p-3 text-center">
-                        {item.subjectId?.subjectName}
-                      </td>
-
-                      <td className="p-3 text-center">
-                        {item.teacherId?.name}
-                      </td>
-
-                      <td className="p-3 text-center">
-                        {item.classId?.className} - {item.classId?.section}
-                      </td>
-
-                      <td className="p-3 text-center capitalize">
-                        {item.examType}
-                      </td>
-
-                      <td className="p-3 text-center font-semibold">
-                        {item.marksObtained} / {item.maxMarks}
+                        <td className="px-4 py-3 font-semibold text-slate-800">
+                          {item.marksObtained} / {item.maxMarks}
+                        </td>
+                      </tr>
+                    ))
+                  ) : (
+                    <tr>
+                      <td
+                        colSpan="8"
+                        className="px-4 py-10 text-center text-slate-500"
+                      >
+                        No marks records found
                       </td>
                     </tr>
-                  ))
-                ) : (
-                  <tr>
-                    <td colSpan="8" className="p-6 text-center text-gray-500">
-                      No marks records found
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </main>
       </div>
     </div>
   );

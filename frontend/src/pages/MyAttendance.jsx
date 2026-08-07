@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
+import { CalendarCheck2, ClipboardCheck, GraduationCap } from "lucide-react";
 import Sidebar from "../components/layout/Sidebar";
 import Navbar from "../components/layout/Navbar";
+import ModulePageHeader from "../components/layout/ModulePageHeader";
 
 const MyAttendance = () => {
   const [attendance, setAttendance] = useState({
@@ -13,7 +15,7 @@ const MyAttendance = () => {
       const token = localStorage.getItem("token");
 
       const res = await axios.get(
-        "http://localhost:5000/api/attendance/my-attendance",
+        "/api/attendance/my-attendance",
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -32,135 +34,190 @@ const MyAttendance = () => {
   }, []);
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-screen bg-slate-100">
       <Sidebar />
 
       <div className="flex-1">
         <Navbar />
 
-        <div className="p-6">
-          <h1 className="text-2xl font-bold mb-6">My Attendance</h1>
+        <main className="bg-[linear-gradient(180deg,#f8fafc_0%,#f1f5f9_100%)] p-4 md:p-6 lg:p-8">
+          <ModulePageHeader
+            eyebrow="Attendance"
+            title="My Attendance"
+            subtitle="Track your class presence, subject-wise performance, and attendance history."
+            icon={CalendarCheck2}
+            badgeLabel="Student snapshot"
+          />
 
           {attendance && (
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-              <div className="bg-white rounded-lg shadow p-5">
-                <h3>Total Classes</h3>
-                <p className="text-xl font-bold">{attendance.totalClasses}</p>
+            <section className="mb-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
+                <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-400">
+                  Total Classes
+                </p>
+                <p className="mt-3 text-2xl font-bold text-slate-900">
+                  {attendance.totalClasses}
+                </p>
               </div>
 
-              <div className="bg-white rounded-lg shadow p-5">
-                <h3>Present Classes</h3>
-                <p className="text-xl font-bold text-green-600">
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
+                <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-400">
+                  Present Classes
+                </p>
+                <p className="mt-3 text-2xl font-bold text-emerald-600">
                   {attendance.presentClasses}
                 </p>
               </div>
 
-              <div className="bg-white rounded-lg shadow p-5">
-                <h3>Absent Classes</h3>
-                <p className="text-xl font-bold text-red-600">
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
+                <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-400">
+                  Absent Classes
+                </p>
+                <p className="mt-3 text-2xl font-bold text-rose-600">
                   {attendance.absentClasses}
                 </p>
               </div>
 
-              <div className="bg-white rounded-lg shadow p-5">
-                <h3>Attendance %</h3>
-                <p className="text-xl font-bold text-indigo-600">
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
+                <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-400">
+                  Attendance %
+                </p>
+                <p className="mt-3 text-2xl font-bold text-sky-600">
                   {attendance.attendancePercentage}
                 </p>
               </div>
-            </div>
+            </section>
           )}
 
-          <h2 className="text-xl font-bold mt-6 mb-4">
-            Subject-wise Attendance
-          </h2>
+          <section className="mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
+            <div className="flex items-center gap-3 border-b border-slate-200 px-4 py-4 md:px-5">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-white">
+                <ClipboardCheck size={18} />
+              </div>
+              <div>
+                <h2 className="text-lg font-semibold text-slate-900">
+                  Subject-wise Attendance
+                </h2>
+                <p className="text-sm text-slate-500">
+                  Attendance split by subject for the active academic term.
+                </p>
+              </div>
+            </div>
 
-          <div className="bg-white rounded shadow overflow-x-auto mb-6">
-            <table className="min-w-full">
-              <thead>
-                <tr className="bg-gray-100">
-                  <th className="p-3 text-center">Subject</th>
-                  <th className="p-3 text-center">Total Classes</th>
-                  <th className="p-3 text-center">Present</th>
-                  <th className="p-3 text-center">Absent</th>
-                  <th className="p-3 text-center">Attendance %</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {attendance.subjectAttendance?.map((subject) => (
-                  <tr key={subject.subjectId} className="border-b">
-                    <td className="p-3 text-center">{subject.subjectName}</td>
-
-                    <td className="p-3 text-center">{subject.totalClasses}</td>
-
-                    <td className="p-3 text-center text-green-600 font-semibold">
-                      {subject.present}
-                    </td>
-
-                    <td className="p-3 text-center text-red-600 font-semibold">
-                      {subject.absent}
-                    </td>
-
-                    <td className="p-3 text-center">
-                      <span className="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full">
-                        {subject.percentage}
-                      </span>
-                    </td>
+            <div className="overflow-x-auto">
+              <table className="min-w-full text-left text-sm">
+                <thead className="bg-slate-50 text-slate-600">
+                  <tr>
+                    <th className="px-4 py-3 font-semibold">Subject</th>
+                    <th className="px-4 py-3 font-semibold">Total Classes</th>
+                    <th className="px-4 py-3 font-semibold">Present</th>
+                    <th className="px-4 py-3 font-semibold">Absent</th>
+                    <th className="px-4 py-3 font-semibold">Attendance %</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
 
-          <h2 className="text-xl font-bold mt-6 mb-4">Attendance History</h2>
-
-          <div className="bg-white rounded shadow overflow-x-auto">
-            <table className="min-w-full">
-              <thead>
-                <tr className="bg-gray-100">
-                  <th className="p-3 text-center">Date</th>
-                  <th className="p-3 text-center">Subject</th>
-                  <th className="p-3 text-center">Status</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {attendance.attendanceRecords?.length > 0 ? (
-                  attendance.attendanceRecords.map((item) => (
-                    <tr key={item._id} className="border-b hover:bg-gray-50">
-                      <td className="p-3 text-center">
-                        {new Date(item.date).toLocaleDateString("en-IN")}
+                <tbody className="divide-y divide-slate-200 bg-white">
+                  {attendance.subjectAttendance?.map((subject) => (
+                    <tr
+                      key={subject.subjectId}
+                      className="transition duration-200 hover:bg-slate-50/80"
+                    >
+                      <td className="px-4 py-3 text-slate-800">
+                        {subject.subjectName}
                       </td>
 
-                      <td className="p-3 text-center">
-                        {item.subjectId?.subjectName || "N/A"}
+                      <td className="px-4 py-3 text-slate-700">
+                        {subject.totalClasses}
                       </td>
 
-                      <td className="p-3 text-center">
-                        {item.status === "present" ? (
-                          <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-semibold">
-                            Present
-                          </span>
-                        ) : (
-                          <span className="bg-red-100 text-red-700 px-3 py-1 rounded-full text-sm font-semibold">
-                            Absent
-                          </span>
-                        )}
+                      <td className="px-4 py-3 font-semibold text-emerald-600">
+                        {subject.present}
+                      </td>
+
+                      <td className="px-4 py-3 font-semibold text-rose-600">
+                        {subject.absent}
+                      </td>
+
+                      <td className="px-4 py-3 text-slate-700">
+                        <span className="inline-flex items-center rounded-full bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700">
+                          {subject.percentage}
+                        </span>
                       </td>
                     </tr>
-                  ))
-                ) : (
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
+            <div className="flex items-center gap-3 border-b border-slate-200 px-4 py-4 md:px-5">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-white">
+                <GraduationCap size={18} />
+              </div>
+              <div>
+                <h2 className="text-lg font-semibold text-slate-900">
+                  Attendance History
+                </h2>
+                <p className="text-sm text-slate-500">
+                  Daily attendance trail for the current academic schedule.
+                </p>
+              </div>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="min-w-full text-left text-sm">
+                <thead className="bg-slate-50 text-slate-600">
                   <tr>
-                    <td colSpan="3" className="p-6 text-center text-gray-500">
-                      No Attendance Records Found
-                    </td>
+                    <th className="px-4 py-3 font-semibold">Date</th>
+                    <th className="px-4 py-3 font-semibold">Subject</th>
+                    <th className="px-4 py-3 font-semibold">Status</th>
                   </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
+                </thead>
+
+                <tbody className="divide-y divide-slate-200 bg-white">
+                  {attendance.attendanceRecords?.length > 0 ? (
+                    attendance.attendanceRecords.map((item) => (
+                      <tr
+                        key={item._id}
+                        className="transition duration-200 hover:bg-slate-50/80"
+                      >
+                        <td className="px-4 py-3 text-slate-700">
+                          {new Date(item.date).toLocaleDateString("en-IN")}
+                        </td>
+
+                        <td className="px-4 py-3 text-slate-700">
+                          {item.subjectId?.subjectName || "N/A"}
+                        </td>
+
+                        <td className="px-4 py-3 text-center">
+                          {item.status === "present" ? (
+                            <span className="inline-flex items-center rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+                              Present
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center rounded-full bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-700">
+                              Absent
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    ))
+                  ) : (
+                    <tr>
+                      <td
+                        colSpan="3"
+                        className="px-4 py-10 text-center text-slate-500"
+                      >
+                        No Attendance Records Found
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </main>
       </div>
     </div>
   );

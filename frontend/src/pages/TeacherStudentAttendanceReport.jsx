@@ -1,36 +1,33 @@
-import { useState, useEffect } from "react";
+import {useState, useEffect} from "react";
+import { Users, CalendarDays } from "lucide-react";
+import { useNotification } from "../components/layout/NotificationProvider";
 import axios from "axios";
 import Sidebar from "../components/layout/Sidebar";
 import Navbar from "../components/layout/Navbar";
+import ModulePageHeader from "../components/layout/ModulePageHeader";
 
 const TeacherStudentAttendanceReport = () => {
   const [classes, setClasses] = useState([]);
+  const { showToast, confirmAction } = useNotification();
   const [students, setStudents] = useState([]);
-
   const [selectedClass, setSelectedClass] = useState("");
   const [studentId, setStudentId] = useState("");
-
   const [report, setReport] = useState(null);
 
   const fetchClasses = async () => {
     try {
       const token = localStorage.getItem("token");
-
       const res = await axios.get(
-        "http://localhost:5000/api/subjects/teacher-subjects",
+        "/api/subjects/teacher-subjects",
         {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+          headers: { Authorization: `Bearer ${token}` },
         },
       );
-
       const uniqueClasses = [
         ...new Map(
           res.data.subjects.map((item) => [item.classId._id, item.classId]),
         ).values(),
       ];
-
       setClasses(uniqueClasses);
     } catch (error) {
       console.log(error);
@@ -40,16 +37,12 @@ const TeacherStudentAttendanceReport = () => {
   const fetchStudents = async (classId) => {
     try {
       const token = localStorage.getItem("token");
-
       const res = await axios.get(
-        `http://localhost:5000/api/auth/students/class/${classId}`,
+        `/api/auth/students/class/${classId}`,
         {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+          headers: { Authorization: `Bearer ${token}` },
         },
       );
-
       setStudents(res.data);
     } catch (error) {
       console.log(error);
@@ -59,58 +52,58 @@ const TeacherStudentAttendanceReport = () => {
   const handleViewReport = async () => {
     try {
       if (!studentId) {
-        return alert("Please select a student");
+        return showToast("Please select a student", "error");
       }
-
       const token = localStorage.getItem("token");
-
       const res = await axios.get(
-        `http://localhost:5000/api/attendance/student-subject-report/${studentId}`,
+        `/api/attendance/student-subject-report/${studentId}`,
         {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+          headers: { Authorization: `Bearer ${token}` },
         },
       );
-
       setReport(res.data);
     } catch (error) {
       console.log(error);
-      alert(error.response?.data?.message);
+      showToast(error.response?.data?.message, "error");
     }
   };
 
   useEffect(() => {
     fetchClasses();
   }, []);
-  return (
-    <div className="flex min-h-screen">
-      <Sidebar />
 
+  return (
+    <div className="flex min-h-screen bg-slate-100">
+      <Sidebar />
       <div className="flex-1">
         <Navbar />
+        <main className="bg-[linear-gradient(180deg,#f8fafc_0%,#f1f5f9_100%)] p-4 md:p-6 lg:p-8">
+          <ModulePageHeader
+            eyebrow="Attendance Report"
+            title="Student Attendance Report"
+            subtitle="View attendance performance for a selected student."
+            icon={Users}
+            badgeLabel="Report"
+            badgeIcon={CalendarDays}
+          />
 
-        <div className="p-6">
-          <h1 className="text-2xl font-bold mb-6">Student Attendance Report</h1>
-
-          {/* Filters */}
-
-          <div className="bg-white rounded-lg shadow p-6 mb-6">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.35)] mb-6">
+            <div className="grid gap-4 md:grid-cols-3">
               <div>
-                <label className="block mb-2 font-medium">Select Class</label>
-
+                <label className="block text-sm font-semibold text-slate-700 mb-2">
+                  Select Class
+                </label>
                 <select
                   value={selectedClass}
                   onChange={(e) => {
                     setSelectedClass(e.target.value);
                     setStudentId("");
+                    setReport(null);
                     fetchStudents(e.target.value);
                   }}
-                  className="w-full border rounded-lg p-3"
+                  className="w-full rounded-xl border-slate-200 bg-slate-50 focus:ring-slate-200 border p-3 text-sm text-slate-900"
                 >
                   <option value="">Select Class</option>
-
                   {classes.map((cls) => (
                     <option key={cls._id} value={cls._id}>
                       {cls.className} - {cls.section}
@@ -120,15 +113,15 @@ const TeacherStudentAttendanceReport = () => {
               </div>
 
               <div>
-                <label className="block mb-2 font-medium">Select Student</label>
-
+                <label className="block text-sm font-semibold text-slate-700 mb-2">
+                  Select Student
+                </label>
                 <select
                   value={studentId}
                   onChange={(e) => setStudentId(e.target.value)}
-                  className="w-full border rounded-lg p-3"
+                  className="w-full rounded-xl border-slate-200 bg-slate-50 focus:ring-slate-200 border p-3 text-sm text-slate-900"
                 >
                   <option value="">Select Student</option>
-
                   {students.map((student) => (
                     <option key={student._id} value={student._id}>
                       {student.name}
@@ -140,87 +133,86 @@ const TeacherStudentAttendanceReport = () => {
               <div className="flex items-end">
                 <button
                   onClick={handleViewReport}
-                  className="w-full bg-indigo-600 hover:bg-indigo-700 hover:scale-95 active:scale-90 transition-all duration-200 text-white py-3 rounded-lg font-semibold"
+                  className="w-full rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800"
                 >
                   View Report
                 </button>
               </div>
             </div>
-          </div>
-
-          {/* Student Summary */}
+          </section>
 
           {report && (
-            <div className="bg-white rounded-lg shadow overflow-x-auto">
-              <div className="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
-                <div className="bg-white rounded-lg shadow p-5">
-                  <h3 className="text-gray-500">Student</h3>
-                  <p className="text-2xl font-bold mt-2">{report.student}</p>
+            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.35)] mb-6">
+              <div className="grid gap-4 md:grid-cols-5">
+                <div className="rounded-2xl bg-slate-50 p-4">
+                  <p className="text-xs uppercase tracking-[0.24em] text-slate-400">
+                    Student
+                  </p>
+                  <p className="mt-3 text-xl font-semibold text-slate-900">
+                    {report.student}
+                  </p>
                 </div>
-
-                <div className="bg-white rounded-lg shadow p-5">
-                  <h3 className="text-gray-500">Total Classes</h3>
-
-                  <p className="text-2xl font-bold text-blue-600 mt-2">
+                <div className="rounded-2xl bg-slate-50 p-4">
+                  <p className="text-xs uppercase tracking-[0.24em] text-slate-400">
+                    Total Classes
+                  </p>
+                  <p className="mt-3 text-xl font-semibold text-slate-900">
                     {report.overall.totalClasses}
                   </p>
                 </div>
-
-                <div className="bg-white rounded-lg shadow p-5">
-                  <h3 className="text-gray-500">Overall Present</h3>
-                  <p className="text-2xl font-bold text-green-600 mt-2">
+                <div className="rounded-2xl bg-slate-50 p-4">
+                  <p className="text-xs uppercase tracking-[0.24em] text-slate-400">
+                    Present
+                  </p>
+                  <p className="mt-3 text-xl font-semibold text-green-700">
                     {report.overall.present}
                   </p>
                 </div>
-
-                <div className="bg-white rounded-lg shadow p-5">
-                  <h3 className="text-gray-500">Overall Absent</h3>
-                  <p className="text-2xl font-bold text-red-600 mt-2">
+                <div className="rounded-2xl bg-slate-50 p-4">
+                  <p className="text-xs uppercase tracking-[0.24em] text-slate-400">
+                    Absent
+                  </p>
+                  <p className="mt-3 text-xl font-semibold text-red-700">
                     {report.overall.absent}
                   </p>
                 </div>
-
-                <div className="bg-white rounded-lg shadow p-5">
-                  <h3 className="text-gray-500">Overall Attendance</h3>
-                  <p className="text-2xl font-bold text-indigo-600 mt-2">
+                <div className="rounded-2xl bg-slate-50 p-4">
+                  <p className="text-xs uppercase tracking-[0.24em] text-slate-400">
+                    Attendance %
+                  </p>
+                  <p className="mt-3 text-xl font-semibold text-slate-900">
                     {report.overall.percentage}
                   </p>
                 </div>
               </div>
-            </div>
+            </section>
           )}
 
-          {/* Subject Table */}
-
           {report && (
-            <div className="bg-white rounded-lg shadow overflow-x-auto">
-              <table className="w-full">
-                <thead>
-                  <tr className="bg-gray-100">
-                    <th className="p-3 text-center">Subject</th>
-
-                    <th className="p-3 text-center">Present</th>
-
-                    <th className="p-3 text-center">Absent</th>
-
-                    <th className="p-3 text-center">Attendance %</th>
+            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.35)] overflow-x-auto">
+              <table className="min-w-full text-sm text-slate-700">
+                <thead className="bg-slate-50 text-left text-slate-700">
+                  <tr>
+                    <th className="border px-4 py-3">Subject</th>
+                    <th className="border px-4 py-3">Present</th>
+                    <th className="border px-4 py-3">Absent</th>
+                    <th className="border px-4 py-3">Attendance %</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {report?.subjects?.map((subject) => (
-                    <tr key={subject.subjectId} className="border-b">
-                      <td className="p-3 text-center">{subject.subjectName}</td>
-
-                      <td className="p-3 text-center text-green-600 font-semibold">
+                  {report.subjects.map((subject) => (
+                    <tr key={subject.subjectId} className="hover:bg-slate-50">
+                      <td className="border px-4 py-3">
+                        {subject.subjectName}
+                      </td>
+                      <td className="border px-4 py-3 text-green-700 font-semibold">
                         {subject.present}
                       </td>
-
-                      <td className="p-3 text-center text-red-600 font-semibold">
+                      <td className="border px-4 py-3 text-red-700 font-semibold">
                         {subject.absent}
                       </td>
-
-                      <td className="p-3 text-center">
-                        <span className="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full">
+                      <td className="border px-4 py-3">
+                        <span className="inline-flex rounded-full bg-amber-100 px-3 py-1 text-sm font-semibold text-amber-700">
                           {subject.percentage}
                         </span>
                       </td>
@@ -228,9 +220,9 @@ const TeacherStudentAttendanceReport = () => {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </section>
           )}
-        </div>
+        </main>
       </div>
     </div>
   );

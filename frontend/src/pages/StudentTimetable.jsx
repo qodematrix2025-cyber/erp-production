@@ -1,11 +1,12 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
+import { CalendarDays, Clock4, Printer, Users } from "lucide-react";
 import Sidebar from "../components/layout/Sidebar";
 import Navbar from "../components/layout/Navbar";
+import ModulePageHeader from "../components/layout/ModulePageHeader";
 
 const StudentTimetable = () => {
   const [timetable, setTimetable] = useState([]);
-
   const [weeklyTimetable, setWeeklyTimetable] = useState({});
   const [timeSlots, setTimeSlots] = useState([]);
 
@@ -23,7 +24,7 @@ const StudentTimetable = () => {
       const token = localStorage.getItem("token");
 
       const res = await axios.get(
-        "http://localhost:5000/api/timetable/student",
+        "/api/timetable/student",
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -32,9 +33,7 @@ const StudentTimetable = () => {
       );
 
       setTimetable(res.data.timetable);
-
       setTimeSlots(res.data.slots);
-
       organizeWeeklyTimetable(res.data.timetable);
     } catch (error) {
       console.log(error);
@@ -53,7 +52,6 @@ const StudentTimetable = () => {
 
     data.forEach((item) => {
       if (!item.slotId) return;
-
       grouped[item.day][item.slotId.startTime] = item;
     });
 
@@ -65,59 +63,100 @@ const StudentTimetable = () => {
   }, []);
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-screen bg-slate-100">
       <Sidebar />
 
       <div className="flex-1">
         <Navbar />
 
-        <div className="p-6">
-          <div className="bg-white rounded-lg shadow p-6">
-            <div className="flex justify-between items-center mb-6">
-              <h1 className="text-3xl font-bold">My Timetable</h1>
+        <main className="bg-[linear-gradient(180deg,#f8fafc_0%,#f1f5f9_100%)] p-4 md:p-6 lg:p-8">
+          <ModulePageHeader
+            eyebrow="Schedule"
+            title="My Timetable"
+            subtitle="See your weekly class schedule with teacher and subject details."
+            icon={CalendarDays}
+            badgeLabel="Weekly view"
+            badgeIcon={Clock4}
+          />
 
-              <button
-                onClick={() => window.print()}
-                className="bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded-lg"
-              >
-                Print
-              </button>
+          <section className="grid gap-6 xl:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <p className="text-xs uppercase tracking-[0.24em] text-slate-400">
+                    Total Slots
+                  </p>
+                  <p className="mt-2 text-3xl font-semibold text-slate-900">
+                    {timeSlots.length}
+                  </p>
+                </div>
+                <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-900 text-white">
+                  <Users size={20} />
+                </div>
+              </div>
             </div>
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <p className="text-xs uppercase tracking-[0.24em] text-slate-400">
+                    Next Action
+                  </p>
+                  <p className="mt-2 text-3xl font-semibold text-slate-900">
+                    Review today’s classes
+                  </p>
+                </div>
+                <button
+                  onClick={() => window.print()}
+                  className="inline-flex items-center gap-2 rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition duration-200 hover:bg-slate-800"
+                >
+                  <Printer size={16} />
+                  Print
+                </button>
+              </div>
+            </div>
+          </section>
 
+          <section className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
+            <div className="border-b border-slate-200 px-4 py-4 md:px-5">
+              <h2 className="text-lg font-semibold text-slate-900">
+                Weekly Timetable
+              </h2>
+            </div>
             <div className="overflow-x-auto">
-              <table className="w-full border border-gray-300">
-                <thead className="bg-indigo-600 text-white">
+              <table className="min-w-full text-left text-sm">
+                <thead className="bg-slate-50 text-slate-600">
                   <tr>
-                    <th className="border px-2 py-3">Time</th>
-
+                    <th className="px-4 py-3 font-semibold">Time</th>
                     {days.map((day) => (
-                      <th key={day} className="border px-2 py-3">
+                      <th key={day} className="px-4 py-3 font-semibold">
                         {day}
                       </th>
                     ))}
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="bg-white">
                   {timeSlots.map((slot) => (
-                    <tr key={slot._id} className="border px-2 py-3">
-                      <td className="border px-2 py-3 font-semibold text-center">
+                    <tr
+                      key={slot._id}
+                      className="border-t transition duration-200 hover:bg-slate-50/80"
+                    >
+                      <td className="px-4 py-3 font-semibold text-slate-900 text-center">
                         <div>{slot.slotName}</div>
-
-                        <div className="text-xs text-gray-500">
+                        <div className="text-xs text-slate-500">
                           {slot.startTime} - {slot.endTime}
                         </div>
                       </td>
                       {slot.type === "assembly" ? (
                         <td
                           colSpan={6}
-                          className="border text-center align-middle font-semibold text-blue-600"
+                          className="px-4 py-5 text-center text-blue-600 font-semibold"
                         >
                           Assembly
                         </td>
                       ) : slot.type === "lunch" ? (
                         <td
                           colSpan={6}
-                          className="border text-center align-middle font-semibold text-green-600"
+                          className="px-4 py-5 text-center text-emerald-600 font-semibold"
                         >
                           Lunch Break
                         </td>
@@ -125,18 +164,17 @@ const StudentTimetable = () => {
                         days.map((day) => (
                           <td
                             key={day}
-                            className="border px-2 py-3 text-center align-middle"
+                            className="px-4 py-3 text-center text-slate-700"
                           >
                             {weeklyTimetable[day]?.[slot.startTime] ? (
                               <div>
-                                <p className="font-bold">
+                                <p className="font-semibold">
                                   {
                                     weeklyTimetable[day][slot.startTime]
                                       .subjectId.subjectName
                                   }
                                 </p>
-
-                                <p className="text-xs text-gray-500">
+                                <p className="text-xs text-slate-500">
                                   {
                                     weeklyTimetable[day][slot.startTime]
                                       .teacherId.name
@@ -144,7 +182,7 @@ const StudentTimetable = () => {
                                 </p>
                               </div>
                             ) : (
-                              <span className="text-gray-300">-</span>
+                              <span className="text-slate-300">-</span>
                             )}
                           </td>
                         ))
@@ -154,8 +192,8 @@ const StudentTimetable = () => {
                 </tbody>
               </table>
             </div>
-          </div>
-        </div>
+          </section>
+        </main>
       </div>
     </div>
   );

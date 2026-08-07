@@ -1,8 +1,17 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
+import {
+  ArrowLeft,
+  CheckCircle2,
+  ClipboardList,
+  Clock3,
+  FileText,
+  UserRound,
+} from "lucide-react";
 import Sidebar from "../components/layout/Sidebar";
 import Navbar from "../components/layout/Navbar";
+import ModulePageHeader from "../components/layout/ModulePageHeader";
 
 const AssignmentSubmissions = () => {
   const navigate = useNavigate();
@@ -20,7 +29,7 @@ const AssignmentSubmissions = () => {
       const token = localStorage.getItem("token");
 
       const res = await axios.get(
-        `http://localhost:5000/api/assignment-submissions/admin/${assignmentId}`,
+        `/api/assignment-submissions/admin/${assignmentId}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -44,161 +53,243 @@ const AssignmentSubmissions = () => {
   }, []);
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-screen bg-slate-100">
       <Sidebar />
 
       <div className="flex-1">
         <Navbar />
 
-        <div className="p-6">
-          {/* Header */}
-          <div className="flex justify-between items-center mb-6">
-            <div>
-              <h1 className="text-3xl font-bold">Assignment Monitoring</h1>
+        <main className="bg-[linear-gradient(180deg,#f8fafc_0%,#f1f5f9_100%)] p-4 md:p-6 lg:p-8">
+          <ModulePageHeader
+            eyebrow="Academics"
+            title="Assignment Monitoring"
+            subtitle="Monitor assignment submissions."
+            icon={ClipboardList}
+            badgeLabel="Submission review"
+            actions={
+              <button
+                type="button"
+                onClick={() => navigate("/assignments")}
+                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:bg-slate-50"
+              >
+                <ArrowLeft size={14} />
+                Back
+              </button>
+            }
+          />
 
-              <p className="text-gray-500 mt-1">
-                Monitor assignment submissions.
-              </p>
+          <section className="mb-6 grid gap-4 md:grid-cols-3">
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-slate-400">
+                    Totals
+                  </p>
+                  <p className="mt-2 text-3xl font-bold tracking-tight text-slate-900">
+                    {totalStudents}
+                  </p>
+                </div>
+
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-white">
+                  <UserRound size={18} />
+                </div>
+              </div>
+
+              <p className="mt-4 text-sm text-slate-500">Total Students</p>
             </div>
 
-            <button
-              onClick={() => navigate("/assignments")}
-              className="bg-gray-600 hover:bg-gray-700 text-white px-5 py-2 rounded-lg"
-            >
-              ← Back
-            </button>
-          </div>
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-slate-400">
+                    Completion
+                  </p>
+                  <p className="mt-2 text-3xl font-bold tracking-tight text-emerald-600">
+                    {submittedCount}
+                  </p>
+                </div>
 
-          {/* Summary Cards */}
-          <div className="grid grid-cols-3 gap-4 mb-8">
-            <div className="border rounded-lg p-5">
-              <h3 className="text-gray-500">Total Students</h3>
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500 text-white">
+                  <CheckCircle2 size={18} />
+                </div>
+              </div>
 
-              <p className="text-3xl font-bold">{totalStudents}</p>
+              <p className="mt-4 text-sm text-slate-500">Submitted</p>
             </div>
 
-            <div className="border rounded-lg p-5">
-              <h3 className="text-gray-500">Submitted</h3>
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-slate-400">
+                    Follow-up
+                  </p>
+                  <p className="mt-2 text-3xl font-bold tracking-tight text-rose-600">
+                    {pendingCount}
+                  </p>
+                </div>
 
-              <p className="text-3xl font-bold text-green-600">
-                {submittedCount}
-              </p>
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-500 text-white">
+                  <Clock3 size={18} />
+                </div>
+              </div>
+
+              <p className="mt-4 text-sm text-slate-500">Not Submitted</p>
+            </div>
+          </section>
+
+          <section className="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)] md:p-6">
+            <div className="mb-4 flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-white">
+                <ClipboardList size={18} />
+              </div>
+
+              <div>
+                <h2 className="text-lg font-semibold text-slate-900">
+                  Assignment Details
+                </h2>
+                <p className="text-sm text-slate-500">
+                  Review the assignment context and submission timeline.
+                </p>
+              </div>
             </div>
 
-            <div className="border rounded-lg p-5">
-              <h3 className="text-gray-500">Not Submitted</h3>
+            <div className="grid gap-3 md:grid-cols-2">
+              <div className="rounded-xl bg-slate-50 p-3.5">
+                <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-400">
+                  Title
+                </p>
+                <p className="mt-2 text-sm font-semibold text-slate-900">
+                  {assignment.title}
+                </p>
+              </div>
 
-              <p className="text-3xl font-bold text-red-600">{pendingCount}</p>
+              <div className="rounded-xl bg-slate-50 p-3.5">
+                <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-400">
+                  Subject
+                </p>
+                <p className="mt-2 text-sm font-semibold text-slate-900">
+                  {assignment.subjectId?.subjectName}
+                </p>
+              </div>
+
+              <div className="rounded-xl bg-slate-50 p-3.5">
+                <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-400">
+                  Teacher
+                </p>
+                <p className="mt-2 text-sm font-semibold text-slate-900">
+                  {assignment.teacherId?.name}
+                </p>
+              </div>
+
+              <div className="rounded-xl bg-slate-50 p-3.5">
+                <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-400">
+                  Class
+                </p>
+                <p className="mt-2 text-sm font-semibold text-slate-900">
+                  {assignment.classId?.className} -{" "}
+                  {assignment.classId?.section}
+                </p>
+              </div>
+
+              <div className="rounded-xl bg-slate-50 p-3.5 md:col-span-2">
+                <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-400">
+                  Due Date
+                </p>
+                <p className="mt-2 text-sm font-semibold text-slate-900">
+                  {new Date(assignment.dueDate).toLocaleDateString("en-GB", {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                  })}
+                </p>
+              </div>
             </div>
-          </div>
+          </section>
 
-          {/* Assignment Details */}
-          <div className="border rounded-lg p-5 mb-6">
-            <h2 className="text-xl font-bold mb-4">Assignment Details</h2>
-
-            <p>
-              <strong>Title:</strong> {assignment.title}
-            </p>
-
-            <p>
-              <strong>Subject:</strong> {assignment.subjectId?.subjectName}
-            </p>
-
-            <p>
-              <strong>Teacher:</strong> {assignment.teacherId?.name}
-            </p>
-
-            <p>
-              <strong>Class:</strong>
-              {assignment.classId?.className} - {assignment.classId?.section}
-            </p>
-
-            <p>
-              <strong>Due Date:</strong>{" "}
-              {new Date(assignment.dueDate).toLocaleDateString("en-GB", {
-                day: "2-digit",
-                month: "short",
-                year: "numeric",
-              })}
-            </p>
-          </div>
-
-          {/* Students Table */}
-          <div className="overflow-x-auto">
-            <table className="w-full border">
-              <thead className="bg-gray-100">
-                <tr>
-                  <th className="border p-3">Student</th>
-                  <th className="border p-3">Submitted</th>
-                  <th className="border p-3">Submitted On</th>
-                  <th className="border p-3">Status</th>
-                  <th className="border p-3">Attachment</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {submissions.length === 0 ? (
+          <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
+            <div className="overflow-x-auto">
+              <table className="min-w-full text-left text-sm">
+                <thead className="bg-slate-50 text-slate-600">
                   <tr>
-                    <td
-                      colSpan="4"
-                      className="border p-6 text-center text-gray-500"
-                    >
-                      No students found.
-                    </td>
+                    <th className="px-4 py-3 font-semibold">Student</th>
+                    <th className="px-4 py-3 font-semibold">Submitted</th>
+                    <th className="px-4 py-3 font-semibold">Submitted On</th>
+                    <th className="px-4 py-3 font-semibold">Status</th>
+                    <th className="px-4 py-3 font-semibold">Attachment</th>
                   </tr>
-                ) : (
-                  submissions.map((item) => (
-                    <tr key={item.studentId}>
-                      <td className="border p-3">{item.studentName}</td>
+                </thead>
 
-                      <td className="border p-3 text-center">
-                        {item.submitted ? "✅ Yes" : "❌ No"}
-                      </td>
-
-                      <td className="border p-3 text-center">
-                        {item.submittedAt
-                          ? new Date(item.submittedAt).toLocaleDateString(
-                              "en-GB",
-                            )
-                          : "-"}
-                      </td>
-
-                      <td className="border p-3 text-center">
-                        {!item.submitted ? (
-                          <span className="bg-red-100 text-red-700 px-3 py-1 rounded-full">
-                            Not Submitted
-                          </span>
-                        ) : item.status === "reviewed" ? (
-                          <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full">
-                            Reviewed
-                          </span>
-                        ) : (
-                          <span className="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full">
-                            Submitted
-                          </span>
-                        )}
-                      </td>
-                      <td className="border p-3 text-center">
-                        {item.attachment ? (
-                          <a
-                            href={`http://localhost:5000/uploads/assignments/${item.attachment}`}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded"
-                          >
-                            View File
-                          </a>
-                        ) : (
-                          "-"
-                        )}
+                <tbody className="divide-y divide-slate-200 bg-white">
+                  {submissions.length === 0 ? (
+                    <tr>
+                      <td
+                        colSpan="5"
+                        className="px-4 py-10 text-center text-sm text-slate-500"
+                      >
+                        No submissions available for this assignment.
                       </td>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
+                  ) : (
+                    submissions.map((item) => (
+                      <tr
+                        key={item.studentId}
+                        className="transition duration-200 hover:bg-slate-50/80"
+                      >
+                        <td className="px-4 py-3 font-medium text-slate-800">
+                          {item.studentName}
+                        </td>
+
+                        <td className="px-4 py-3 text-slate-600">
+                          {item.submitted ? "Yes" : "No"}
+                        </td>
+
+                        <td className="px-4 py-3 text-slate-600">
+                          {item.submittedAt
+                            ? new Date(item.submittedAt).toLocaleDateString(
+                                "en-GB",
+                              )
+                            : "-"}
+                        </td>
+
+                        <td className="px-4 py-3">
+                          {!item.submitted ? (
+                            <span className="inline-flex items-center rounded-full bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-700">
+                              Not Submitted
+                            </span>
+                          ) : item.status === "reviewed" ? (
+                            <span className="inline-flex items-center rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+                              Reviewed
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700">
+                              Submitted
+                            </span>
+                          )}
+                        </td>
+
+                        <td className="px-4 py-3">
+                          {item.attachment ? (
+                            <a
+                              href={`http://localhost:5001/uploads/assignments/${item.attachment}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-2 rounded-xl bg-sky-600 px-3 py-2 text-xs font-semibold text-white transition duration-200 hover:-translate-y-0.5 hover:bg-sky-700"
+                            >
+                              <FileText size={14} />
+                              View File
+                            </a>
+                          ) : (
+                            <span className="text-slate-400">-</span>
+                          )}
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </main>
       </div>
     </div>
   );
