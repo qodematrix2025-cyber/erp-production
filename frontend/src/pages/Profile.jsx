@@ -9,9 +9,9 @@ import ChangePasswordForm from "../components/profile/ChangePasswordForm";
 const Profile = () => {
   const [profile, setProfile] = useState(null);
 
-  const fetchProfile = async () => {
+  async function fetchProfile() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const { data } = await axios.get("/api/auth/me", {
         headers: {

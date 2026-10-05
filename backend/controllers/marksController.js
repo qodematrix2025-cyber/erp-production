@@ -121,12 +121,12 @@ export const getResultPercentage = async (req, res) => {
       schoolId: req.user.schoolId,
     });
 
-   if (results.length === 0) {
-  return res.status(200).json({
-    hasResult: false,
-    message: "Marks have not been entered yet for this student.",
-  });
-}
+    if (results.length === 0) {
+      return res.status(200).json({
+        hasResult: false,
+        message: "Marks have not been entered yet for this student.",
+      });
+    }
 
     // Total subjects
     const totalSubjects = results.length;
@@ -163,7 +163,7 @@ export const getResultPercentage = async (req, res) => {
 
     res.status(200).json({
       hasResult: true,
-      
+
       studentId,
 
       totalSubjects,
@@ -343,6 +343,16 @@ export const getStudentReportCard = async (req, res) => {
   try {
     const { studentId } = req.params;
 
+    const student = await User.findOne({
+      _id: studentId,
+      role: "student",
+      schoolId: req.user.schoolId,
+    }).populate("classId", "className section");
+
+    if (!student) {
+      return res.status(404).json({ message: "Student not found" });
+    }
+
     const results = await Marks.find({
       studentId,
       schoolId: req.user.schoolId,
@@ -350,6 +360,15 @@ export const getStudentReportCard = async (req, res) => {
       .populate("studentId", "name")
       .populate("subjectId", "subjectName")
       .populate("classId", "className section");
+
+    if (!results.length) {
+      return res
+        .status(404)
+        .json({ message: "No marks found for this student" });
+    }
+
+    const reportClass = results[0].classId || student.classId;
+    const classId = reportClass?._id || student.classId?._id;
 
     const uniqueSubjects = new Set(
       results.map((item) => item.subjectId._id.toString()),
@@ -384,7 +403,7 @@ export const getStudentReportCard = async (req, res) => {
     }
 
     const classResults = await Marks.find({
-      classId: results[0]?.classId,
+      classId,
       schoolId: req.user.schoolId,
     }).populate("studentId", "name");
 
@@ -426,11 +445,11 @@ export const getStudentReportCard = async (req, res) => {
     });
 
     res.status(200).json({
-      studentName: results[0]?.studentId?.name,
+      studentName: student.name,
 
-      className: results[0]?.classId?.className,
+      className: reportClass?.className || "Not assigned",
 
-      section: results[0]?.classId?.section,
+      section: reportClass?.section || "-",
 
       results,
 

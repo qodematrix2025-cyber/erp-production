@@ -32,9 +32,9 @@ const Subjects = () => {
     label: `${teacher.name} (${teacher.email})`,
   }));
 
-  const fetchClasses = async () => {
+  async function fetchClasses() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const res = await axios.get("/api/classes/classes", {
         headers: {
@@ -48,9 +48,9 @@ const Subjects = () => {
     }
   };
 
-  const fetchSubjects = async () => {
+  async function fetchSubjects() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const res = await axios.get("/api/subjects", {
         headers: {
@@ -64,9 +64,9 @@ const Subjects = () => {
     }
   };
 
-  const fetchTeachers = async () => {
+  async function fetchTeachers() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const res = await axios.get("/api/auth/teachers", {
         headers: {
@@ -92,7 +92,7 @@ const Subjects = () => {
     }
 
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       await axios.post(
         "/api/subjects/create",
@@ -123,7 +123,7 @@ const Subjects = () => {
     }
 
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       await axios.put(
         `/api/subjects/${editingId}`,
@@ -153,7 +153,7 @@ const Subjects = () => {
     }
 
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       await axios.put(
         "/api/subjects/assign-teacher",
@@ -185,7 +185,7 @@ const Subjects = () => {
     }
 
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       await axios.delete(`/api/subjects/${id}`, {
         headers: {

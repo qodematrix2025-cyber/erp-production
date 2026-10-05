@@ -1,8 +1,23 @@
 import { Navigate } from "react-router-dom";
 
+const getAuth = () => {
+  const token = sessionStorage.getItem("token");
+  const storedUser = sessionStorage.getItem("user");
+
+  if (!token || !storedUser || storedUser === "undefined") {
+    return { token: null, user: null };
+  }
+
+  try {
+    return { token, user: JSON.parse(storedUser) };
+  } catch {
+    sessionStorage.removeItem("user");
+    return { token: null, user: null };
+  }
+};
+
 const ProtectedRoute = ({ children, role }) => {
-  const token = localStorage.getItem("token");
-  const user = JSON.parse(localStorage.getItem("user") || "null");
+  const { token, user } = getAuth();
 
   // User is not logged in
   if (!token || !user) {
@@ -10,7 +25,13 @@ const ProtectedRoute = ({ children, role }) => {
   }
 
   // Check role only if role prop exists
-  if (role && user.role !== role) {
+  const allowedRoles = Array.isArray(role) ? role : [role];
+  const roleAllowed =
+    !role ||
+    allowedRoles.includes(user.role) ||
+    (allowedRoles.includes("supervisor") && user.isSupervisor === true);
+
+  if (!roleAllowed) {
     switch (user.role) {
       case "superAdmin":
         return <Navigate to="/super-admin/dashboard" replace />;

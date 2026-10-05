@@ -24,9 +24,9 @@ const AssignmentSubmissions = () => {
   const [submittedCount, setSubmittedCount] = useState(0);
   const [pendingCount, setPendingCount] = useState(0);
 
-  const fetchSubmissions = async () => {
+  async function fetchSubmissions() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const res = await axios.get(
         `/api/assignment-submissions/admin/${assignmentId}`,

@@ -1,16 +1,17 @@
 const authorizeRoles = (...roles) => {
-    return (req,res,next) => {
+  return (req, res, next) => {
+    const hasRequestedRole = roles.includes(req.user.role);
+    const isSupervisor =
+      roles.includes("supervisor") && req.user.isSupervisor === true;
 
-        // check roles
-        if(!roles.includes(req.user.role)) {
-
-            return res.status(403).json({
-                message:"Access denied"
-            })
-        }
-
-        next()
+    if (!hasRequestedRole && !isSupervisor) {
+      return res.status(403).json({
+        message: "Access denied",
+      });
     }
-}
+
+    next();
+  };
+};
 
 export default authorizeRoles;

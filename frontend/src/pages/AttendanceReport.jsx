@@ -23,9 +23,9 @@ const AttendanceReport = () => {
   const [isDetailLoading, setIsDetailLoading] = useState(false);
   const [toast, setToast] = useState(null);
 
-  const fetchClasses = async () => {
+  async function fetchClasses() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const res = await axios.get("/api/classes/classes", {
         headers: {
@@ -71,7 +71,7 @@ const AttendanceReport = () => {
       setReport([]);
       setSelectedReport(null);
 
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const res = await axios.get(
         `/api/attendance/class-report/${classId}`,
@@ -101,7 +101,7 @@ const AttendanceReport = () => {
       setIsDetailLoading(true);
       setSelectedReport(null);
 
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const res = await axios.get(
         `/api/attendance/student-subject-report/${studentId}`,
@@ -213,6 +213,8 @@ const AttendanceReport = () => {
                   <thead className="bg-slate-50 text-slate-600">
                     <tr>
                       <th className="px-4 py-3 font-semibold">Student</th>
+                      <th className="px-4 py-3 font-semibold">Student ID</th>
+                      <th className="px-4 py-3 font-semibold">Roll No.</th>
                       <th className="px-4 py-3 font-semibold">Total Classes</th>
                       <th className="px-4 py-3 font-semibold">Present</th>
                       <th className="px-4 py-3 font-semibold">Absent</th>
@@ -229,6 +231,14 @@ const AttendanceReport = () => {
                       >
                         <td className="px-4 py-3 font-medium text-slate-800">
                           {student.student}
+                        </td>
+
+                        <td className="px-4 py-3 font-mono text-xs font-semibold text-indigo-700">
+                          {student.studentUniqueId || "Pending"}
+                        </td>
+
+                        <td className="px-4 py-3 text-slate-600">
+                          {student.rollNo || "Pending"}
                         </td>
 
                         <td className="px-4 py-3 text-slate-600">

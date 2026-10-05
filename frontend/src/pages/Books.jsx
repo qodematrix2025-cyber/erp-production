@@ -25,7 +25,7 @@ const Books = () => {
 
   const handleCreateBook = async () => {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const response = await axios.post(
         "/api/books/create",
@@ -56,9 +56,9 @@ const Books = () => {
     }
   };
 
-  const fetchBooks = async () => {
+  async function fetchBooks() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const response = await axios.get("/api/books", {
         headers: {
@@ -91,7 +91,7 @@ const Books = () => {
 
   const handleUpdateBook = async () => {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       await axios.put(
         `/api/books/${editingBookId}`,
@@ -122,7 +122,7 @@ const Books = () => {
 
   const handleDeleteBook = async (id) => {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       await axios.delete(`/api/books/${id}`, {
         headers: {

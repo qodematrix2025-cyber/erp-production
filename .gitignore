@@ -1,19 +1,35 @@
-# Node modules
-backend/node_modules
-frontend/node_modules
+# Environment secrets
+.env
+.env.*
+!.env.example
 
-# Environment files
-backend/.env
-frontend/.env
+# Dependencies
+node_modules/
+**/node_modules/
 
-backend/uploads/assignments/*
-!backend/uploads/assignments/.gitkeep
+# Build output
+frontend/dist/
+backend/dist/
 
-# Vite build
-frontend/dist
+# Archives
+*.zip
+
+# Runtime uploads
+backend/uploads/*
+!backend/uploads/.gitkeep
 
 # Logs
 *.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
 
-# VS Code (optional)
-.vscode
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Temporary files
+tmp/
+temp/

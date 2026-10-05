@@ -5,6 +5,7 @@ import { Award, GraduationCap, Percent } from "lucide-react";
 import Sidebar from "../components/layout/Sidebar";
 import Navbar from "../components/layout/Navbar";
 import ModulePageHeader from "../components/layout/ModulePageHeader";
+import { formatStudentLabel } from "../utils/studentDisplay";
 
 const ResultPercentage = () => {
   const [classes, setClasses] = useState([]);
@@ -14,9 +15,9 @@ const ResultPercentage = () => {
   const [studentId, setStudentId] = useState("");
   const [result, setResult] = useState(null);
 
-  const fetchClasses = async () => {
+  async function fetchClasses() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const res = await axios.get("/api/classes/classes", {
         headers: {
@@ -30,9 +31,9 @@ const ResultPercentage = () => {
     }
   };
 
-  const fetchStudents = async (classId) => {
+  async function fetchStudents(classId) {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const res = await axios.get(
         `/api/auth/students/class/${classId}`,
@@ -55,7 +56,7 @@ const ResultPercentage = () => {
 
   const handleGetResult = async () => {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const res = await axios.get(
         `/api/marks/percentage/${studentId}`,
@@ -152,7 +153,7 @@ const ResultPercentage = () => {
                     </option>
                     {students.map((student) => (
                       <option key={student._id} value={student._id}>
-                        {student.name}
+                        {formatStudentLabel(student)}
                       </option>
                     ))}
                   </select>

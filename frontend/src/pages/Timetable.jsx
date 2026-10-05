@@ -45,15 +45,9 @@ const Timetable = () => {
     label: `${teacher.name} (${teacher.email})`,
   }));
 
-  useEffect(() => {
-    fetchClasses();
-    fetchSubjects();
-    fetchTeachers();
-  }, []);
-
-  const fetchClasses = async () => {
+  async function fetchClasses() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const res = await axios.get("/api/classes/classes", {
         headers: {
@@ -67,9 +61,11 @@ const Timetable = () => {
     }
   };
 
-  const fetchSubjects = async () => {
+  
+
+async function fetchSubjects() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const res = await axios.get("/api/subjects", {
         headers: {
@@ -83,9 +79,11 @@ const Timetable = () => {
     }
   };
 
-  const fetchTeachers = async () => {
+  
+
+async function fetchTeachers() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const res = await axios.get("/api/auth/teachers", {
         headers: {
@@ -99,9 +97,11 @@ const Timetable = () => {
     }
   };
 
-  const fetchSlots = async (classId) => {
+  
+
+async function fetchSlots(classId) {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const res = await axios.get(
         `/api/timetable-slots?classId=${classId}`,
@@ -118,9 +118,48 @@ const Timetable = () => {
     }
   };
 
+  
+
+async function fetchClassTimetable(classId) {
+    try {
+      const token = sessionStorage.getItem("token");
+
+      const res = await axios.get(
+        `/api/timetable/class/${classId}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      );
+
+      setTimetable(res.data.timetable);
+
+      organizeWeeklyTimetable(res.data.timetable);
+
+      if (res.data.timetable.length > 0) {
+        setWeeklyClassName(
+          `${res.data.timetable[0].classId.className} - ${res.data.timetable[0].classId.section}`,
+        );
+      } else {
+        setWeeklyClassName("");
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  
+
+useEffect(() => {
+    fetchClasses();
+    fetchSubjects();
+    fetchTeachers();
+  }, []);
+
   const handleAddTimetable = async () => {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       await axios.post(
         "/api/timetable/create",
@@ -156,7 +195,7 @@ const Timetable = () => {
 
   const handleDeleteTimetable = async (id) => {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       await axios.delete(`/api/timetable/${id}`, {
         headers: {
@@ -197,7 +236,7 @@ const Timetable = () => {
 
   const handleUpdateTimetable = async () => {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       await axios.put(
         `/api/timetable/${editingId}`,
@@ -244,35 +283,6 @@ const Timetable = () => {
     setSlotId("");
 
     setTimeSlots([]);
-  };
-
-  const fetchClassTimetable = async (classId) => {
-    try {
-      const token = localStorage.getItem("token");
-
-      const res = await axios.get(
-        `/api/timetable/class/${classId}`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
-      );
-
-      setTimetable(res.data.timetable);
-
-      organizeWeeklyTimetable(res.data.timetable);
-
-      if (res.data.timetable.length > 0) {
-        setWeeklyClassName(
-          `${res.data.timetable[0].classId.className} - ${res.data.timetable[0].classId.section}`,
-        );
-      } else {
-        setWeeklyClassName("");
-      }
-    } catch (error) {
-      console.log(error);
-    }
   };
 
   const organizeWeeklyTimetable = (data) => {

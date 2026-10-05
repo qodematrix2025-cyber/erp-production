@@ -8,13 +8,9 @@ import ModulePageHeader from "../components/layout/ModulePageHeader";
 const ParentBooks = () => {
   const [books, setBooks] = useState([]);
 
-  useEffect(() => {
-    fetchBooks();
-  }, []);
-
-  const fetchBooks = async () => {
+  async function fetchBooks() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
       const res = await axios.get("/api/parents/books", {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -25,6 +21,12 @@ const ParentBooks = () => {
       console.log(error);
     }
   };
+
+  
+
+useEffect(() => {
+    fetchBooks();
+  }, []);
 
   return (
     <div className="flex min-h-screen bg-slate-100">

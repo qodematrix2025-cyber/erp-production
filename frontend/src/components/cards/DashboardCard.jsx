@@ -122,7 +122,7 @@ const DashboardCard = ({ title, count }) => {
   const Icon = selected.icon;
 
   return (
-    <div className="group rounded-[32px] border border-slate-200/80 bg-white/95 p-6 shadow-[0_24px_70px_-40px_rgba(15,23,42,0.22)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_24px_75px_-30px_rgba(15,23,42,0.3)]">
+    <div className="group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white/95 p-6 shadow-[0_24px_70px_-40px_rgba(15,23,42,0.22)] transition duration-200 hover:-translate-y-1 hover:border-cyan-200 hover:shadow-[0_24px_75px_-30px_rgba(14,116,144,0.3)] before:absolute before:inset-x-0 before:top-0 before:h-1 before:bg-linear-to-r before:from-cyan-400 before:to-indigo-500">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-slate-400">
@@ -134,7 +134,7 @@ const DashboardCard = ({ title, count }) => {
         </div>
 
         <div
-          className={`flex h-12 w-12 items-center justify-center rounded-3xl bg-gradient-to-br ${selected.accent} text-white shadow-[0_16px_40px_-20px_rgba(15,23,42,0.55)]`}
+          className={`flex h-12 w-12 items-center justify-center rounded-2xl bg-linear-to-br ${selected.accent} text-white shadow-[0_16px_40px_-20px_rgba(15,23,42,0.55)]`}
         >
           <Icon size={20} />
         </div>

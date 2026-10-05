@@ -21,13 +21,9 @@ const Events = () => {
 
   const [editingEvent, setEditingEvent] = useState(null);
 
-  useEffect(() => {
-    fetchEvents();
-  }, []);
-
-  const fetchEvents = async () => {
+  async function fetchEvents() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const res = await axios.get("/api/events", {
         headers: {
@@ -41,6 +37,12 @@ const Events = () => {
     }
   };
 
+  
+
+useEffect(() => {
+    fetchEvents();
+  }, []);
+
   const handleChange = (e) => {
     setFormData({
       ...formData,
@@ -50,7 +52,7 @@ const Events = () => {
 
   const handleSubmit = async () => {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       if (editingEvent) {
         await axios.put(
@@ -94,10 +96,10 @@ const Events = () => {
 
   const handleDelete = async (eventId) => {
     const confirmed = await confirmAction("Confirm action", "Are you sure you want to delete this event?");
-    if (!confirmDelete) return;
+    if (!confirmed) return;
 
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       await axios.delete(`/api/events/${eventId}`, {
         headers: {
@@ -146,10 +148,10 @@ const Events = () => {
             badgeIcon={CalendarDays}
           />
 
-          <section className="grid gap-6 xl:grid-cols-3 mt-6">
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
+          <section className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="rounded-2xl border border-cyan-100 bg-linear-to-br from-cyan-50 via-white to-sky-50 p-5 shadow-[0_18px_40px_-24px_rgba(14,116,144,0.3)]">
               <div className="flex items-center gap-4">
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-900 text-white">
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-linear-to-br from-cyan-500 to-sky-600 text-white shadow-lg shadow-cyan-200">
                   <Sparkles size={20} />
                 </div>
                 <div>
@@ -159,9 +161,9 @@ const Events = () => {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
+            <div className="rounded-2xl border border-indigo-100 bg-linear-to-br from-indigo-50 via-white to-violet-50 p-5 shadow-[0_18px_40px_-24px_rgba(79,70,229,0.25)]">
               <div className="flex items-center gap-4">
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-900 text-white">
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-linear-to-br from-indigo-500 to-violet-600 text-white shadow-lg shadow-indigo-200">
                   <CalendarDays size={20} />
                 </div>
                 <div>
@@ -171,9 +173,9 @@ const Events = () => {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
+            <div className="rounded-2xl border border-amber-100 bg-linear-to-br from-amber-50 via-white to-orange-50 p-5 shadow-[0_18px_40px_-24px_rgba(217,119,6,0.25)]">
               <div className="flex items-center gap-4">
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-900 text-white">
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-linear-to-br from-amber-500 to-orange-500 text-white shadow-lg shadow-amber-200">
                   <PlusCircle size={20} />
                 </div>
                 <div>
@@ -184,14 +186,15 @@ const Events = () => {
             </div>
           </section>
 
-          <section className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
+          <section className="mt-6 grid gap-6 lg:grid-cols-[minmax(320px,0.8fr)_minmax(0,1.2fr)]">
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)] md:p-6">
               <div className="flex items-center justify-between gap-4">
                 <div>
                   <h2 className="text-lg font-semibold text-slate-900">Event Form</h2>
                   <p className="text-sm text-slate-500">Create or edit a school event.</p>
                 </div>
                 <button
+                  type="button"
                   onClick={() => {
                     setShowForm(!showForm);
                     if (showForm) {
@@ -280,14 +283,14 @@ const Events = () => {
               )}
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
+            <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)] md:p-6">
               <div className="mb-4">
                 <h2 className="text-lg font-semibold text-slate-900">Event List</h2>
                 <p className="text-sm text-slate-500">Edit or delete events created for the school calendar.</p>
               </div>
 
               <div className="overflow-x-auto">
-                <table className="min-w-full text-left text-sm">
+                <table className="min-w-190 text-left text-sm">
                   <thead className="bg-slate-50 text-slate-600">
                     <tr>
                       <th className="px-4 py-3 font-semibold">Title</th>
@@ -308,8 +311,9 @@ const Events = () => {
                           <td className="px-4 py-3 text-slate-600">{event.location}</td>
                           <td className="px-4 py-3 text-slate-600">{event.createdBy?.name}</td>
                           <td className="px-4 py-3">
-                            <div className="flex flex-wrap gap-2">
+                            <div className="flex flex-nowrap gap-2">
                               <button
+                                type="button"
                                 onClick={() => handleEdit(event)}
                                 className="inline-flex items-center gap-2 rounded-2xl bg-amber-500 px-3 py-2 text-xs font-semibold text-white transition duration-200 hover:bg-amber-600"
                               >
@@ -317,6 +321,7 @@ const Events = () => {
                                 Edit
                               </button>
                               <button
+                                type="button"
                                 onClick={() => handleDelete(event._id)}
                                 className="inline-flex items-center gap-2 rounded-2xl bg-rose-600 px-3 py-2 text-xs font-semibold text-white transition duration-200 hover:bg-rose-700"
                               >

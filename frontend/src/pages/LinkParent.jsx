@@ -5,6 +5,7 @@ import { GraduationCap, Link2, UserRound } from "lucide-react";
 import Sidebar from "../components/layout/Sidebar";
 import Navbar from "../components/layout/Navbar";
 import ModulePageHeader from "../components/layout/ModulePageHeader";
+import { formatStudentLabel } from "../utils/studentDisplay";
 
 const LinkParent = () => {
   const [parents, setParents] = useState([]);
@@ -16,9 +17,9 @@ const LinkParent = () => {
   const [studentId, setStudentId] = useState("");
   const [relation, setRelation] = useState("");
 
-  const fetchParents = async () => {
+  async function fetchParents() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const response = await axios.get(
         "/api/auth/parents",
@@ -35,9 +36,9 @@ const LinkParent = () => {
     }
   };
 
-  const fetchClasses = async () => {
+  async function fetchClasses() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const res = await axios.get("/api/classes/classes", {
         headers: {
@@ -51,9 +52,9 @@ const LinkParent = () => {
     }
   };
 
-  const fetchStudents = async (classId) => {
+  async function fetchStudents(classId) {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const res = await axios.get(
         `/api/auth/students/class/${classId}`,
@@ -77,7 +78,7 @@ const LinkParent = () => {
 
   const handleLinkParent = async () => {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const response = await axios.post(
         "/api/parents/link-student",
@@ -198,7 +199,7 @@ const LinkParent = () => {
 
                   {students.map((student) => (
                     <option key={student._id} value={student._id}>
-                      {student.name}
+                      {formatStudentLabel(student)}
                     </option>
                   ))}
                 </select>

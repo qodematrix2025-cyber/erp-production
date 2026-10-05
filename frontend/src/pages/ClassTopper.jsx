@@ -10,9 +10,9 @@ const ClassTopper = () => {
   const [classId, setClassId] = useState("");
   const [topperList, setTopperList] = useState([]);
 
-  const fetchClasses = async () => {
+  async function fetchClasses() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const res = await axios.get("/api/classes/classes", {
         headers: {
@@ -32,7 +32,7 @@ const ClassTopper = () => {
 
   const handleGetTopper = async () => {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const res = await axios.get(
         `/api/marks/topper/${classId}`,

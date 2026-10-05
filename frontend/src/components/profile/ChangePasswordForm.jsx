@@ -47,7 +47,7 @@ const ChangePasswordForm = () => {
 
     try {
       setLoading(true);
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const response = await axios.put(
         "/api/auth/change-password",

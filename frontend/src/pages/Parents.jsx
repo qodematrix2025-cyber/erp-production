@@ -25,7 +25,7 @@ const Parents = () => {
 
   const handleCreateParent = async () => {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       await axios.post(
         "/api/auth/create-parent",
@@ -50,9 +50,9 @@ const Parents = () => {
     }
   };
 
-  const fetchParents = async () => {
+  async function fetchParents() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const response = await axios.get(
         "/api/auth/parents",
@@ -77,7 +77,7 @@ const Parents = () => {
 
   const handleUpdateParent = async () => {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       await axios.put(
         `/api/auth/parent/${editingParentId}`,
@@ -104,7 +104,7 @@ const Parents = () => {
 
   const handleDeleteParent = async (id) => {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       await axios.delete(`/api/auth/parent/${id}`, {
         headers: {

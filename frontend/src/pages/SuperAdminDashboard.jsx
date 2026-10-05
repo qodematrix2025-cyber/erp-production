@@ -1,13 +1,13 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
-import { Building2, ShieldCheck } from "lucide-react";
+import { Building2, Filter, ShieldCheck } from "lucide-react";
 import Sidebar from "../components/layout/Sidebar";
 import Navbar from "../components/layout/Navbar";
 import DashboardCard from "../components/cards/DashboardCard";
 import ModulePageHeader from "../components/layout/ModulePageHeader";
 
 const SuperAdminDashboard = () => {
-  const user = JSON.parse(localStorage.getItem("user"));
+  const user = JSON.parse(sessionStorage.getItem("user") || "null") || {};
   const initials = user?.name
     ? user.name
         .split(" ")
@@ -18,13 +18,30 @@ const SuperAdminDashboard = () => {
     : "SA";
   const [avatarError, setAvatarError] = useState(false);
   const [stats, setStats] = useState({});
+  const [schools, setSchools] = useState([]);
+  const [selectedSchoolId, setSelectedSchoolId] = useState("all");
 
-  const fetchDashboardStats = async () => {
+  async function fetchSchools() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
+      const response = await axios.get("/api/schools", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const schoolList = Array.isArray(response.data)
+        ? response.data
+        : response.data?.schools || response.data?.data || [];
+      setSchools(Array.isArray(schoolList) ? schoolList : []);
+    } catch (error) {
+      console.log(error);
+    }
+  }
+
+  async function fetchDashboardStats() {
+    try {
+      const token = sessionStorage.getItem("token");
 
       const response = await axios.get(
-        "/api/dashboard/super-admin",
+        `/api/dashboard/super-admin?schoolId=${selectedSchoolId}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -39,35 +56,26 @@ const SuperAdminDashboard = () => {
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchSchools();
     fetchDashboardStats();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const cards = [
-    {
-      title: "Total Schools",
-      count: stats.totalSchools || 0,
-    },
-    {
-      title: "Active Schools",
-      count: stats.activeSchools || 0,
-    },
-    {
-      title: "Total Admins",
-      count: stats.totalAdmins || 0,
-    },
-    {
-      title: "Total Teachers",
-      count: stats.totalTeachers || 0,
-    },
-    {
-      title: "Total Students",
-      count: stats.totalStudents || 0,
-    },
-    {
-      title: "Total Parents",
-      count: stats.totalParents || 0,
-    },
-  ];
+  useEffect(() => {
+    if (selectedSchoolId !== "all") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      fetchDashboardStats();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedSchoolId]);
+
+  const isSchoolFiltered = selectedSchoolId !== "all";
+  const selectedSchool = schools.find(
+    (school) => school._id === selectedSchoolId,
+  );
+  const studentCount = selectedSchool?.studentCount ?? selectedSchool?.students ?? 0;
+  const teacherCount = selectedSchool?.teacherCount ?? selectedSchool?.teachers ?? 0;
 
   return (
     <div className="flex min-h-screen bg-slate-100">
@@ -76,8 +84,8 @@ const SuperAdminDashboard = () => {
       <div className="flex-1">
         <Navbar />
 
-        <main className="min-h-[calc(100vh-88px)] bg-[radial-gradient(circle_at_top_left,_rgba(56,189,248,0.16),_transparent_18%),radial-gradient(circle_at_bottom_right,_rgba(139,92,246,0.14),_transparent_18%),linear-gradient(180deg,#f8fafc_0%,#eef2ff_50%,#ffffff_100%)] p-4 md:p-6 lg:p-8">
-          <ModulePageHeader
+        <main className="min-h-[calc(100vh-88px)] bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.16),transparent_18%),radial-gradient(circle_at_bottom_right,rgba(139,92,246,0.14),transparent_18%),linear-gradient(180deg,#f8fafc_0%,#eef2ff_50%,#ffffff_100%)] p-4 md:p-6 lg:p-8">
+            <ModulePageHeader
             eyebrow="Super Admin"
             title="Enterprise Overview"
             subtitle="Monitor schools, users, and growth activity from a single central dashboard."
@@ -86,8 +94,47 @@ const SuperAdminDashboard = () => {
             badgeIcon={ShieldCheck}
           />
 
+          <section className="mb-6 flex flex-col gap-3 rounded-3xl border border-slate-200/80 bg-white/95 p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-5">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.24em] text-slate-400">School filter</p>
+              <p className="mt-1 text-sm text-slate-600">View student and teacher totals for one school.</p>
+            </div>
+            <label className="flex w-full items-center gap-2 sm:max-w-sm">
+              <Filter size={18} className="shrink-0 text-sky-600" />
+              <select
+                value={selectedSchoolId}
+                onChange={(event) => setSelectedSchoolId(event.target.value)}
+                className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-semibold text-slate-700 outline-none transition focus:border-sky-400 focus:bg-white focus:ring-2 focus:ring-sky-100"
+              >
+                <option value="all">All schools</option>
+                {schools.map((school) => {
+                  return (
+                    <option key={school._id} value={school._id}>
+                      {school.schoolName}
+                    </option>
+                  );
+                })}
+              </select>
+            </label>
+          </section>
+
+          {isSchoolFiltered && selectedSchool && (
+            <section className="mb-6">
+              <div className="mb-4 flex items-center justify-between rounded-2xl border border-slate-200/80 bg-white/95 px-5 py-4 shadow-sm">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-[0.24em] text-slate-400">Selected school</p>
+                  <h2 className="mt-1 text-xl font-semibold text-slate-900">{selectedSchool.schoolName}</h2>
+                </div>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+              <DashboardCard title="Students in school" count={studentCount} />
+              <DashboardCard title="Teachers in school" count={teacherCount} />
+              </div>
+            </section>
+          )}
+
           <section className="grid gap-6 xl:grid-cols-[1.5fr_1fr]">
-            <div className="rounded-[32px] border border-slate-200/80 bg-white/95 p-6 shadow-[0_24px_60px_-40px_rgba(15,23,42,0.18)]">
+            <div className="rounded-4xl border border-slate-200/80 bg-white/95 p-6 shadow-[0_24px_60px_-40px_rgba(15,23,42,0.18)]">
               <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
                 <div className="max-w-2xl">
                   <p className="text-xs uppercase tracking-[0.28em] text-sky-500">
@@ -147,7 +194,7 @@ const SuperAdminDashboard = () => {
               </div>
             </div>
 
-            <div className="rounded-[32px] border border-slate-200/80 bg-gradient-to-br from-slate-50 via-slate-100 to-white p-6 shadow-[0_24px_60px_-40px_rgba(15,23,42,0.14)]">
+            <div className="rounded-4xl border border-slate-200/80 bg-gradient-to-br from-slate-50 via-slate-100 to-white p-6 shadow-[0_24px_60px_-40px_rgba(15,23,42,0.14)]">
               <p className="text-xs uppercase tracking-[0.28em] text-slate-400">
                 Quick insights
               </p>

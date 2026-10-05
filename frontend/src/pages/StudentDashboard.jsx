@@ -7,7 +7,7 @@ import DashboardCard from "../components/cards/DashboardCard";
 import ModulePageHeader from "../components/layout/ModulePageHeader";
 
 const StudentDashboard = () => {
-  const user = JSON.parse(localStorage.getItem("user"));
+  const user = JSON.parse(sessionStorage.getItem("user") || "null") || {};
 
   const [stats, setStats] = useState({
     subjects: 0,
@@ -16,9 +16,9 @@ const StudentDashboard = () => {
     grade: "-",
   });
 
-  const fetchDashboard = async () => {
+  async function fetchDashboard() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const res = await axios.get(
         "/api/dashboard/student",

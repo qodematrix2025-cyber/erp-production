@@ -19,9 +19,9 @@ const TeacherTimetable = () => {
     "Saturday",
   ];
 
-  const fetchTeacherTimetable = async () => {
+  async function fetchTeacherTimetable() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const res = await axios.get(
         "/api/timetable/teacher",

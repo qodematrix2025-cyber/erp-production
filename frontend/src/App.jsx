@@ -11,11 +11,13 @@ import ProtectedRoute from "./components/routes/ProtectedRoute";
 import Schools from "./pages/Schools";
 import Admins from "./pages/Admins";
 import Teachers from "./pages/Teachers";
+import Supervisors from "./pages/Supervisors";
 import Students from "./pages/Students";
 import Parents from "./pages/Parents";
 import Classes from "./pages/Classes";
 import AssignTeacher from "./pages/AssignTeacher";
 import AssignStudent from "./pages/AssignStudent";
+import AssignRollNo from "./pages/AssignRollNo";
 import Books from "./pages/Books";
 import IssueBook from "./pages/IssueBook";
 import IssuedBooks from "./pages/IssuedBooks";
@@ -68,7 +70,10 @@ import ParentEvents from "./pages/ParentEvents";
 import TeacherSelfAttendance from "./pages/TeacherSelfAttendance";
 import TeacherAttendanceAdmin from "./pages/TeacherAttendanceAdmin";
 import TeacherStudentAttendanceReport from "./pages/TeacherStudentAttendanceReport";
+import TeacherAddStudent from "./pages/TeacherAddStudent";
 import Profile from "./pages/Profile";
+import TeacherSalaries from "./pages/TeacherSalaries";
+import MyTeacherSalary from "./pages/MyTeacherSalary";
 
 function App() {
   return (
@@ -108,6 +113,15 @@ function App() {
             path="/teacher/dashboard"
             element={
               <ProtectedRoute role="teacher">
+                <TeacherDashboard />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/supervisor/dashboard"
+            element={
+              <ProtectedRoute role="supervisor">
                 <TeacherDashboard />
               </ProtectedRoute>
             }
@@ -159,9 +173,27 @@ function App() {
           />
 
           <Route
+            path="/supervisors"
+            element={
+              <ProtectedRoute role="admin">
+                <Supervisors />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
             path="/students"
             element={
               <ProtectedRoute role="admin">
+                <Students />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/student-admission"
+            element={
+              <ProtectedRoute role={["admin", "supervisor"]}>
                 <Students />
               </ProtectedRoute>
             }
@@ -204,6 +236,15 @@ function App() {
           />
 
           <Route
+            path="/assign-roll-no"
+            element={
+              <ProtectedRoute role="admin">
+                <AssignRollNo />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
             path="/books"
             element={
               <ProtectedRoute role="admin">
@@ -235,6 +276,15 @@ function App() {
             element={
               <ProtectedRoute role="admin">
                 <AttendanceReport />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/teacher-salaries"
+            element={
+              <ProtectedRoute role="admin">
+                <TeacherSalaries />
               </ProtectedRoute>
             }
           />
@@ -333,6 +383,24 @@ function App() {
             element={
               <ProtectedRoute role="teacher">
                 <TeacherAttendance />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/teacher/add-student"
+            element={
+              <ProtectedRoute role="teacher">
+                <TeacherAddStudent />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/teacher/assign-student"
+            element={
+              <ProtectedRoute role="teacher">
+                <AssignStudent />
               </ProtectedRoute>
             }
           />
@@ -666,6 +734,15 @@ function App() {
             element={
               <ProtectedRoute role="teacher">
                 <TeacherSelfAttendance />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/teacher/my-salary"
+            element={
+              <ProtectedRoute role="teacher">
+                <MyTeacherSalary />
               </ProtectedRoute>
             }
           />

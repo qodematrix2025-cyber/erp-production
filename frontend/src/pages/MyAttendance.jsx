@@ -10,9 +10,9 @@ const MyAttendance = () => {
     attendanceRecords: [],
   });
 
-  const fetchAttendance = async () => {
+  async function fetchAttendance() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const res = await axios.get(
         "/api/attendance/my-attendance",
@@ -170,6 +170,8 @@ const MyAttendance = () => {
                 <thead className="bg-slate-50 text-slate-600">
                   <tr>
                     <th className="px-4 py-3 font-semibold">Date</th>
+                    <th className="px-4 py-3 font-semibold">Student ID</th>
+                    <th className="px-4 py-3 font-semibold">Roll No.</th>
                     <th className="px-4 py-3 font-semibold">Subject</th>
                     <th className="px-4 py-3 font-semibold">Status</th>
                   </tr>
@@ -184,6 +186,14 @@ const MyAttendance = () => {
                       >
                         <td className="px-4 py-3 text-slate-700">
                           {new Date(item.date).toLocaleDateString("en-IN")}
+                        </td>
+
+                        <td className="px-4 py-3 font-mono text-xs font-semibold text-indigo-700">
+                          {item.studentId?.studentUniqueId || "Pending"}
+                        </td>
+
+                        <td className="px-4 py-3 text-slate-700">
+                          {item.studentId?.rollNo || "Pending"}
                         </td>
 
                         <td className="px-4 py-3 text-slate-700">
@@ -206,7 +216,7 @@ const MyAttendance = () => {
                   ) : (
                     <tr>
                       <td
-                        colSpan="3"
+                        colSpan="5"
                         className="px-4 py-10 text-center text-slate-500"
                       >
                         No Attendance Records Found

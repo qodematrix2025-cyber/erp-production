@@ -32,7 +32,7 @@ const ApplyLeave = () => {
     }
 
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       await axios.post("/api/leaves/apply", formData, {
         headers: {

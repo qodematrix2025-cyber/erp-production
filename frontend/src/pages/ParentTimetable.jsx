@@ -12,9 +12,9 @@ const ParentTimetable = () => {
   const [studentInfo, setStudentInfo] = useState({});
   const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
-  const fetchParentTimetable = async () => {
+  async function fetchParentTimetable() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
       const res = await axios.get("/api/timetable/parent", {
         headers: {
           Authorization: `Bearer ${token}`,

@@ -1,5 +1,14 @@
 import mongoose from "mongoose";
 
+const locationSchema = new mongoose.Schema(
+  {
+    latitude: { type: Number, required: true },
+    longitude: { type: Number, required: true },
+    accuracy: { type: Number },
+  },
+  { _id: false },
+);
+
 const teacherAttendanceSchema = new mongoose.Schema(
   {
     teacherId: {
@@ -27,6 +36,10 @@ const teacherAttendanceSchema = new mongoose.Schema(
       type: Date,
     },
 
+    checkInLocation: locationSchema,
+
+    checkOutLocation: locationSchema,
+
     status: {
       type: String,
       enum: ["present", "late"],
@@ -35,10 +48,7 @@ const teacherAttendanceSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-  }
+  },
 );
 
-export default mongoose.model(
-  "TeacherAttendance",
-  teacherAttendanceSchema
-);
+export default mongoose.model("TeacherAttendance", teacherAttendanceSchema);

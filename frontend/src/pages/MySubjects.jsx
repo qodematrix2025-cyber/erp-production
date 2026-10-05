@@ -8,9 +8,9 @@ import ModulePageHeader from "../components/layout/ModulePageHeader";
 const MySubjects = () => {
   const [subjects, setSubjects] = useState([]);
 
-  const fetchSubjects = async () => {
+  async function fetchSubjects() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const res = await axios.get(
         "/api/subjects/my-subjects",

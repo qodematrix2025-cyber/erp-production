@@ -4,6 +4,7 @@ import { GraduationCap, Search, ScrollText } from "lucide-react";
 import Sidebar from "../components/layout/Sidebar";
 import Navbar from "../components/layout/Navbar";
 import ModulePageHeader from "../components/layout/ModulePageHeader";
+import { formatStudentLabel } from "../utils/studentDisplay";
 
 const Marks = () => {
   const [marksRecords, setMarksRecords] = useState([]);
@@ -14,9 +15,9 @@ const Marks = () => {
   const [selectedStudent, setSelectedStudent] = useState("");
   const [examType, setExamType] = useState("");
 
-  const fetchMarks = async () => {
+  async function fetchMarks() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const params = {};
 
@@ -37,9 +38,9 @@ const Marks = () => {
     }
   };
 
-  const fetchClasses = async () => {
+  async function fetchClasses() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const res = await axios.get("/api/classes/classes", {
         headers: {
@@ -53,9 +54,9 @@ const Marks = () => {
     }
   };
 
-  const fetchStudents = async (classId) => {
+  async function fetchStudents(classId) {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const res = await axios.get(
         `/api/auth/students/class/${classId}`,
@@ -145,7 +146,7 @@ const Marks = () => {
 
                 {students.map((student) => (
                   <option key={student._id} value={student._id}>
-                    {student.name}
+                    {formatStudentLabel(student)}
                   </option>
                 ))}
               </select>

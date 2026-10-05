@@ -5,6 +5,7 @@ import { BookCopy, GraduationCap, Library, PlusCircle } from "lucide-react";
 import Sidebar from "../components/layout/Sidebar";
 import Navbar from "../components/layout/Navbar";
 import ModulePageHeader from "../components/layout/ModulePageHeader";
+import { formatStudentLabel } from "../utils/studentDisplay";
 
 const IssueBook = () => {
   const [bookId, setBookId] = useState("");
@@ -17,9 +18,9 @@ const IssueBook = () => {
 
   const [selectedClass, setSelectedClass] = useState("");
 
-  const fetchBooks = async () => {
+  async function fetchBooks() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const res = await axios.get("/api/books", {
         headers: {
@@ -33,9 +34,9 @@ const IssueBook = () => {
     }
   };
 
-  const fetchStudents = async (classId) => {
+  async function fetchStudents(classId) {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const res = await axios.get(
         `/api/auth/students/class/${classId}`,
@@ -52,9 +53,9 @@ const IssueBook = () => {
     }
   };
 
-  const fetchClasses = async () => {
+  async function fetchClasses() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const res = await axios.get("/api/classes/classes", {
         headers: {
@@ -75,7 +76,7 @@ const IssueBook = () => {
 
   const handleIssueBook = async () => {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       await axios.post(
         "/api/book-issues/issue",
@@ -186,7 +187,7 @@ const IssueBook = () => {
 
                   {students.map((student) => (
                     <option key={student._id} value={student._id}>
-                      {student.name}
+                      {formatStudentLabel(student)}
                     </option>
                   ))}
                 </select>

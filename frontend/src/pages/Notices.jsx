@@ -11,13 +11,9 @@ const Notices = () => {
   const [description, setDescription] = useState("");
   const [audience, setAudience] = useState("all");
 
-  useEffect(() => {
-    fetchNotices();
-  }, []);
-
-  const fetchNotices = async () => {
+  async function fetchNotices() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const res = await axios.get("/api/notices", {
         headers: {
@@ -31,9 +27,15 @@ const Notices = () => {
     }
   };
 
+  
+
+useEffect(() => {
+    fetchNotices();
+  }, []);
+
   const handleCreateNotice = async () => {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       await axios.post(
         "/api/notices/create",
@@ -60,7 +62,7 @@ const Notices = () => {
 
   const handleDeleteNotice = async (id) => {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       await axios.delete(`/api/notices/${id}`, {
         headers: {

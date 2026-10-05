@@ -8,13 +8,9 @@ import ModulePageHeader from "../components/layout/ModulePageHeader";
 const StudentNotices = () => {
   const [notices, setNotices] = useState([]);
 
-  useEffect(() => {
-    fetchNotices();
-  }, []);
-
-  const fetchNotices = async () => {
+  async function fetchNotices() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
       const res = await axios.get("/api/notices", {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -25,6 +21,12 @@ const StudentNotices = () => {
       console.log(error);
     }
   };
+
+  
+
+useEffect(() => {
+    fetchNotices();
+  }, []);
 
   return (
     <div className="flex min-h-screen bg-slate-100">

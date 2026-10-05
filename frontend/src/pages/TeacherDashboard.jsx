@@ -1,13 +1,15 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import { Award, BarChart3, ClipboardList } from "lucide-react";
+import { ArrowRight, Award, BarChart3, CalendarCheck2, ClipboardList, UserPlus } from "lucide-react";
 import Sidebar from "../components/layout/Sidebar";
 import Navbar from "../components/layout/Navbar";
+import { useNotification } from "../components/layout/NotificationProvider";
 import DashboardCard from "../components/cards/DashboardCard";
 import ModulePageHeader from "../components/layout/ModulePageHeader";
 
 const TeacherDashboard = () => {
-  const user = JSON.parse(localStorage.getItem("user"));
+  const user = JSON.parse(sessionStorage.getItem("user") || "null") || {};
   const initials = user?.name
     ? user.name
         .split(" ")
@@ -18,14 +20,12 @@ const TeacherDashboard = () => {
     : "TD";
   const [avatarError, setAvatarError] = useState(false);
   const [dashboard, setDashboard] = useState({});
+  const navigate = useNavigate();
+  const { showToast } = useNotification();
 
-  useEffect(() => {
-    fetchDashboard();
-  }, []);
-
-  const fetchDashboard = async () => {
+  async function fetchDashboard() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const res = await axios.get(
         "/api/dashboard/teacher",
@@ -41,6 +41,10 @@ const TeacherDashboard = () => {
       console.log(error);
     }
   };
+
+useEffect(() => {
+    fetchDashboard();
+  }, []);
 
   const cards = [
     { title: "My Subjects", count: dashboard.totalSubjects || 0 },
@@ -59,8 +63,8 @@ const TeacherDashboard = () => {
         <main className="bg-[linear-gradient(180deg,#f8fafc_0%,#f1f5f9_100%)] p-4 md:p-6 lg:p-8">
           <ModulePageHeader
             eyebrow="Teacher Portal"
-            title={`Welcome back${user?.name ? `, ${user.name.split(" ")[0]}` : ""}`}
-            subtitle="Keep your classroom on track with assignments, attendance and performance insights."
+            title={`${user?.isSupervisor ? "Supervisor Dashboard" : "Welcome back"}${user?.name && !user?.isSupervisor ? `, ${user.name.split(" ")[0]}` : ""}`}
+            subtitle={user?.isSupervisor ? "Manage student admissions and support your school operations." : "Keep your classroom on track with assignments, attendance and performance insights."}
             icon={BarChart3}
             badgeLabel="Ready"
             badgeIcon={ClipboardList}
@@ -113,6 +117,52 @@ const TeacherDashboard = () => {
                 count={metric.count}
               />
             ))}
+          </section>
+
+          <section className="mt-6 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_20px_55px_-28px_rgba(15,23,42,0.38)]">
+            <div className="flex flex-col gap-2 border-b border-slate-100 bg-linear-to-r from-slate-50 via-white to-cyan-50/60 px-5 py-5 sm:px-6">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-linear-to-br from-cyan-400 to-blue-600 text-white shadow-lg shadow-cyan-200/60">
+                  <ClipboardList size={18} />
+                </div>
+                <div>
+                  <p className="text-sm font-bold text-slate-900">Quick Actions</p>
+                  <p className="text-sm text-slate-500">Start today&apos;s most important work.</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid gap-4 p-4 sm:grid-cols-2 sm:p-5">
+              <button
+                type="button"
+                onClick={() => navigate("/teacher-self-attendance")}
+                className="group flex items-center gap-4 rounded-2xl border border-emerald-100 bg-linear-to-br from-emerald-50 to-teal-50 p-4 text-left transition duration-200 hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-[0_16px_30px_-20px_rgba(16,185,129,0.7)]"
+              >
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-emerald-400 to-teal-600 text-white shadow-lg shadow-emerald-200/70">
+                  <CalendarCheck2 size={21} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-bold text-slate-900">Mark My Attendance</span>
+                  <span className="mt-1 block text-xs leading-5 text-slate-600">Record today&apos;s check-in quickly.</span>
+                </span>
+                <ArrowRight className="shrink-0 text-emerald-600 transition-transform group-hover:translate-x-1" size={18} />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigate(user?.isSupervisor ? "/student-admission" : "/teacher/add-student")}
+                className="group flex items-center gap-4 rounded-2xl border border-orange-100 bg-linear-to-br from-orange-50 to-amber-50 p-4 text-left transition duration-200 hover:-translate-y-0.5 hover:border-orange-200 hover:shadow-[0_16px_30px_-20px_rgba(249,115,22,0.7)]"
+              >
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-orange-400 to-amber-500 text-white shadow-lg shadow-orange-200/70">
+                  <UserPlus size={21} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-bold text-slate-900">Student Admission</span>
+                  <span className="mt-1 block text-xs leading-5 text-slate-600">Register a learner and assign the class during admission.</span>
+                </span>
+                <ArrowRight className="shrink-0 text-orange-600 transition-transform group-hover:translate-x-1" size={18} />
+              </button>
+            </div>
           </section>
 
           <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.35)]">

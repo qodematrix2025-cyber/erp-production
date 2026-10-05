@@ -13,9 +13,9 @@ const Assignment = () => {
   const [selectedClass, setSelectedClass] = useState("");
   const [assignments, setAssignments] = useState([]);
 
-  const fetchClasses = async () => {
+  async function fetchClasses() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const res = await axios.get("/api/classes/classes", {
         headers: {
@@ -29,9 +29,9 @@ const Assignment = () => {
     }
   };
 
-  const fetchAssignments = async (classId) => {
+  async function fetchAssignments(classId) {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const res = await axios.get(
         `/api/assignments/class/${classId}`,

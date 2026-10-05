@@ -8,68 +8,89 @@ import Subject from "../models/subject.js";
 import Attendance from "../models/attendance.js";
 import Marks from "../models/marks.js";
 import ParentStudent from "../models/parentStudent.js";
+import mongoose from "mongoose";
 
 export const getAdminDashboard = async (req, res) => {
   try {
-    // Total Students
-    const totalStudents = await User.countDocuments({
-      role: "student",
-      schoolId: req.user.schoolId,
-    });
-    
+    console.log("Dashboard request for schoolId:", req.user.schoolId);
 
-    // Total Teachers
-    const totalTeachers = await User.countDocuments({
-      role: "teacher",
-      schoolId: req.user.schoolId,
+    // Use aggregation for better performance
+    const dashboardStats = await Promise.all([
+      // Total Students
+      User.countDocuments({
+        role: "student",
+        schoolId: req.user.schoolId,
+      }),
+      // Total Teachers
+      User.countDocuments({
+        role: "teacher",
+        schoolId: req.user.schoolId,
+      }),
+      // Total Parents
+      User.countDocuments({
+        role: "parent",
+        schoolId: req.user.schoolId,
+      }),
+      // Total Classes
+      Class.countDocuments({
+        schoolId: req.user.schoolId,
+      }),
+      // Total Books
+      Book.countDocuments({
+        schoolId: req.user.schoolId,
+      }),
+      // Currently Issued Books
+      BookIssue.countDocuments({
+        status: "issued",
+        schoolId: req.user.schoolId,
+      }),
+      // Paid and Pending Fees aggregation
+      Fees.aggregate([
+        {
+          $match: {
+            schoolId: mongoose.Types.ObjectId.isValid(req.user.schoolId)
+              ? new mongoose.Types.ObjectId(req.user.schoolId)
+              : req.user.schoolId,
+          },
+        },
+        {
+          $group: {
+            _id: "$status",
+            totalAmount: { $sum: "$amount" },
+          },
+        },
+      ]),
+    ]);
+
+    const [
+      totalStudents,
+      totalTeachers,
+      totalParents,
+      totalClasses,
+      totalBooks,
+      issuedBooks,
+      feeStats,
+    ] = dashboardStats;
+
+    console.log("Dashboard stats:", {
+      totalStudents,
+      totalTeachers,
+      totalParents,
+      totalClasses,
+      totalBooks,
+      issuedBooks,
     });
 
-    // Total Parents
-    const totalParents = await User.countDocuments({
-      role: "parent",
-      schoolId: req.user.schoolId,
-    });
-
-    // Total Classes
-    const totalClasses = await Class.countDocuments({
-      schoolId: req.user.schoolId,
-    });
-
-    // Total Books
-    const totalBooks = await Book.countDocuments({
-      schoolId: req.user.schoolId,
-    });
-
-    // Currently Issued Books
-    const issuedBooks = await BookIssue.countDocuments({
-      status: "issued",
-      schoolId: req.user.schoolId,
-    });
-
-    // Paid Fees Records
-    const paidFeesRecords = await Fees.find({
-      status: "paid",
-      schoolId: req.user.schoolId,
-    });
-
-    // Unpaid Fees Records
-    const unpaidFeesRecords = await Fees.find({
-      status: "unpaid",
-      schoolId: req.user.schoolId,
-    });
-
-    // Total Paid Fees
+    // Calculate paid and pending fees from aggregation result
     let totalPaidFees = 0;
-
-    paidFeesRecords.forEach((item) => {
-      totalPaidFees += item.amount;
-    });
-
-    // Total Pending Fees
     let totalPendingFees = 0;
 
-    unpaidFeesRecords.forEach((item) => {
-      totalPendingFees += item.amount;
+    feeStats.forEach((stat) => {
+      if (stat._id === "paid") {
+        totalPaidFees = stat.totalAmount;
+      } else if (stat._id === "unpaid") {
+        totalPendingFees = stat.totalAmount;
+      }
     });
 
     res.status(200).json({
@@ -83,6 +104,7 @@ export const getAdminDashboard = async (req, res) => {
       totalPendingFees,
     });
   } catch (error) {
+    console.error("Dashboard error:", error);
     res.status(500).json({
       message: error.message,
     });
@@ -91,26 +113,65 @@ export const getAdminDashboard = async (req, res) => {
 
 export const getSuperAdminDashboard = async (req, res) => {
   try {
-    const totalSchools = await School.countDocuments();
+    const selectedSchoolId = req.query.schoolId || "all";
+    const schoolFilter =
+      selectedSchoolId !== "all" && mongoose.isValidObjectId(selectedSchoolId)
+        ? { _id: selectedSchoolId }
+        : {};
+    const userSchoolFilter =
+      selectedSchoolId !== "all" && mongoose.isValidObjectId(selectedSchoolId)
+        ? { schoolId: selectedSchoolId }
+        : {};
+
+    const schools = await School.find()
+      .select("schoolName")
+      .sort({ schoolName: 1 });
+
+    const schoolSummaries = await Promise.all(
+      schools.map(async (school) => {
+        const [admins, teachers, students, parents] = await Promise.all([
+          User.countDocuments({ role: "admin", schoolId: school._id }),
+          User.countDocuments({ role: "teacher", schoolId: school._id }),
+          User.countDocuments({ role: "student", schoolId: school._id }),
+          User.countDocuments({ role: "parent", schoolId: school._id }),
+        ]);
+
+        return {
+          _id: school._id,
+          schoolName: school.schoolName,
+          admins,
+          teachers,
+          students,
+          parents,
+        };
+      }),
+    );
+
+    const totalSchools = await School.countDocuments(schoolFilter);
 
     const activeSchools = await School.countDocuments({
+      ...schoolFilter,
       isActive: true,
     });
 
     const totalAdmins = await User.countDocuments({
       role: "admin",
+      ...userSchoolFilter,
     });
 
     const totalTeachers = await User.countDocuments({
       role: "teacher",
+      ...userSchoolFilter,
     });
 
     const totalStudents = await User.countDocuments({
       role: "student",
+      ...userSchoolFilter,
     });
 
     const totalParents = await User.countDocuments({
       role: "parent",
+      ...userSchoolFilter,
     });
 
     res.status(200).json({
@@ -120,6 +181,8 @@ export const getSuperAdminDashboard = async (req, res) => {
       totalTeachers,
       totalStudents,
       totalParents,
+      selectedSchoolId,
+      schoolSummaries,
     });
   } catch (error) {
     res.status(500).json({

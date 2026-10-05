@@ -10,9 +10,9 @@ const IssuedBooks = () => {
   const [issues, setIssues] = useState([]);
   const { showToast, confirmAction } = useNotification();
 
-  const fetchIssuedBooks = async () => {
+  async function fetchIssuedBooks() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const res = await axios.get("/api/book-issues", {
         headers: {
@@ -35,7 +35,7 @@ const IssuedBooks = () => {
     if (!confirmed) return;
 
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       await axios.put(
         `/api/book-issues/return/${issueId}`,

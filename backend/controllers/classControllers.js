@@ -1,9 +1,34 @@
 import Class from "../models/class.js";
 import User from "../models/user.js";
 
+const getNextRollNumber = async (schoolId) => {
+  const latestStudent = await User.findOne({
+    role: "student",
+    schoolId,
+  })
+    .sort({ rollNo: -1 })
+    .select("rollNo");
+
+  return latestStudent?.rollNo ? latestStudent.rollNo + 1 : 1;
+};
+
 export const createClass = async (req, res) => {
   try {
-    const { className, section } = req.body;
+    const { className, section, annualFee, annualTransportFee, feeMonths } =
+      req.body;
+    const normalizedFeeMonths = Number(feeMonths) || 10;
+
+    if (
+      normalizedFeeMonths < 1 ||
+      normalizedFeeMonths > 12 ||
+      Number(annualFee) < 0 ||
+      Number(annualTransportFee) < 0
+    ) {
+      return res.status(400).json({
+        message:
+          "Fee months must be between 1 and 12, and fees cannot be negative.",
+      });
+    }
 
     // check existing class
     const existingClass = await Class.findOne({
@@ -23,6 +48,9 @@ export const createClass = async (req, res) => {
       className,
       section,
       schoolId: req.user.schoolId,
+      annualFee: Number(annualFee) || 0,
+      annualTransportFee: Number(annualTransportFee) || 0,
+      feeMonths: normalizedFeeMonths,
     });
 
     res.status(201).json({
@@ -111,6 +139,17 @@ export const assignStudentToClass = async (req, res) => {
       });
     }
 
+    if (req.user.role === "teacher") {
+      if (
+        !findClass.classTeacher ||
+        findClass.classTeacher.toString() !== req.user.id
+      ) {
+        return res.status(403).json({
+          message: "You are not authorized to assign students for this class.",
+        });
+      }
+    }
+
     // Assign class
     student.classId = classId;
 
@@ -128,11 +167,128 @@ export const assignStudentToClass = async (req, res) => {
   }
 };
 
+export const getStudentsForRollAssignment = async (req, res) => {
+  try {
+    const { classId } = req.params;
+
+    const findClass = await Class.findOne({
+      _id: classId,
+      schoolId: req.user.schoolId,
+    });
+
+    if (!findClass) {
+      return res.status(404).json({
+        message: "Class not found",
+      });
+    }
+
+    const students = await User.find({
+      role: "student",
+      classId,
+      schoolId: req.user.schoolId,
+    })
+      .sort({ rollNo: 1, name: 1 })
+      .populate("classId", "className section");
+
+    res.status(200).json(students);
+  } catch (error) {
+    res.status(500).json({
+      message: error.message,
+    });
+  }
+};
+
+export const assignRollNumbersToClass = async (req, res) => {
+  try {
+    const { classId, rollAssignments } = req.body;
+
+    if (!classId || !Array.isArray(rollAssignments)) {
+      return res.status(400).json({
+        message: "Class and roll assignments are required.",
+      });
+    }
+
+    const findClass = await Class.findOne({
+      _id: classId,
+      schoolId: req.user.schoolId,
+    });
+
+    if (!findClass) {
+      return res.status(404).json({
+        message: "Class not found",
+      });
+    }
+
+    const seenRollNumbers = new Set();
+    const updates = [];
+
+    for (const item of rollAssignments) {
+      const { studentId, rollNo } = item || {};
+
+      if (!studentId) {
+        return res.status(400).json({
+          message: "Each student entry must include a student ID.",
+        });
+      }
+
+      const student = await User.findOne({
+        _id: studentId,
+        role: "student",
+        schoolId: req.user.schoolId,
+        classId,
+      });
+
+      if (!student) {
+        return res.status(404).json({
+          message: `Student not found in this class: ${studentId}`,
+        });
+      }
+
+      const numericRollNo = Number(rollNo);
+
+      if (!Number.isInteger(numericRollNo) || numericRollNo <= 0) {
+        return res.status(400).json({
+          message: `Invalid roll number for student ${student.name}. Use a positive whole number.`,
+        });
+      }
+
+      if (seenRollNumbers.has(numericRollNo)) {
+        return res.status(400).json({
+          message: `Duplicate roll number found: ${numericRollNo}. Each student must have a unique roll number in the class.`,
+        });
+      }
+
+      seenRollNumbers.add(numericRollNo);
+      student.rollNo = numericRollNo;
+      updates.push(student.save());
+    }
+
+    await Promise.all(updates);
+
+    res.status(200).json({
+      message: "Roll numbers assigned successfully for this class.",
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: error.message,
+    });
+  }
+};
+
 export const getClasses = async (req, res) => {
   try {
-    const classes = await Class.find({
+    const filter = {
       schoolId: req.user.schoolId,
-    }).populate("classTeacher", "name email");
+    };
+
+    if (req.user.role === "teacher" && req.user.isSupervisor !== true) {
+      filter.classTeacher = req.user.id;
+    }
+
+    const classes = await Class.find(filter).populate(
+      "classTeacher",
+      "name email",
+    );
     res.status(200).json(classes);
   } catch (error) {
     res.status(500).json({
@@ -168,7 +324,8 @@ export const deleteClass = async (req, res) => {
 
 export const updateClass = async (req, res) => {
   try {
-    const { className, section } = req.body;
+    const { className, section, annualFee, annualTransportFee, feeMonths } =
+      req.body;
 
     const findClass = await Class.findOne({
       _id: req.params.id,
@@ -183,6 +340,12 @@ export const updateClass = async (req, res) => {
 
     findClass.className = className;
     findClass.section = section;
+    findClass.annualFee = Number(annualFee) || 0;
+    findClass.annualTransportFee = Number(annualTransportFee) || 0;
+    findClass.feeMonths =
+      Number(feeMonths) >= 1 && Number(feeMonths) <= 12
+        ? Number(feeMonths)
+        : 10;
 
     await findClass.save();
 

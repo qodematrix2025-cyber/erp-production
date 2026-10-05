@@ -10,9 +10,9 @@ const MyLeaves = () => {
   const [leaves, setLeaves] = useState([]);
   const { showToast, confirmAction } = useNotification();
 
-  const fetchMyLeaves = async () => {
+  async function fetchMyLeaves() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const res = await axios.get("/api/leaves/my-leaves", {
         headers: {

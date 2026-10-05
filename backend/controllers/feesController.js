@@ -2,13 +2,24 @@ import Fees from "../models/fees.js";
 import User from "../models/user.js";
 import Class from "../models/class.js";
 import ParentStudent from "../models/parentStudent.js";
+import { calculateFeeSummary } from "../utils/feeCalculation.js";
 
 export const addFees = async (req, res) => {
   try {
     const { classId, feeMonth, amount, dueDate, status } = req.body;
 
+    // Validation
+    if (!classId || !feeMonth || !dueDate) {
+      return res.status(400).json({
+        message: "Class, fee month, and due date are required",
+      });
+    }
+
     // check class exists
-    const findClass = await Class.findById(classId);
+    const findClass = await Class.findOne({
+      _id: classId,
+      schoolId: req.user.schoolId,
+    });
 
     if (!findClass) {
       return res.status(404).json({
@@ -28,7 +39,8 @@ export const addFees = async (req, res) => {
       });
     }
 
-    let feesCreated = false;
+    let feesCreated = 0;
+    let feesSkipped = 0;
 
     for (const student of students) {
       const existingFee = await Fees.findOne({
@@ -38,6 +50,23 @@ export const addFees = async (req, res) => {
       });
 
       if (existingFee) {
+        feesSkipped++;
+        continue;
+      }
+
+      const studentFee = calculateFeeSummary({
+        tuitionFee: Math.max(
+          0,
+          Number(student.totalFee || 0) - Number(student.transportFee || 0),
+        ),
+        transportFee: student.transportFee,
+        concession: student.feeConcession,
+        paid: student.feePaid,
+        months: student.feeMonths || findClass.feeMonths,
+      });
+      const feeAmount = Number(amount) > 0 ? Number(amount) : studentFee.monthlyFee;
+
+      if (feeAmount <= 0) {
         continue;
       }
 
@@ -45,30 +74,29 @@ export const addFees = async (req, res) => {
         studentId: student._id,
         classId,
         schoolId: req.user.schoolId,
-
         feeMonth,
-
-        amount,
+        amount: feeAmount,
         dueDate,
         status,
-
         paymentDate: status === "paid" ? new Date() : null,
       });
-      feesCreated = true;
+      feesCreated++;
     }
 
-    if (!feesCreated) {
+    if (feesCreated === 0 && feesSkipped > 0) {
       return res.status(400).json({
-        message: "Fees for this month already generated.",
+        message: `Fee records for ${feeMonth} already exist for all students in this class.`,
       });
     }
 
     return res.status(201).json({
-      message: "Fees generated successfully.",
+      message: `Successfully created ${feesCreated} fee ${feesCreated === 1 ? "entry" : "entries"} for ${feeMonth}.${feesSkipped > 0 ? ` ${feesSkipped} ${feesSkipped === 1 ? "record" : "records"} already exist and were skipped.` : ""}`,
+      createdCount: feesCreated,
+      skippedCount: feesSkipped,
     });
   } catch (error) {
     res.status(500).json({
-      message: error.message,
+      message: `Server error: ${error.message}`,
     });
   }
 };

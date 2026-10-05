@@ -8,13 +8,9 @@ import ModulePageHeader from "../components/layout/ModulePageHeader";
 const TeacherNotices = () => {
   const [notices, setNotices] = useState([]);
 
-  useEffect(() => {
-    fetchNotices();
-  }, []);
-
-  const fetchNotices = async () => {
+  async function fetchNotices() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
       const res = await axios.get(
         "/api/notices",
         {
@@ -28,6 +24,12 @@ const TeacherNotices = () => {
       console.log(error);
     }
   };
+
+  
+
+useEffect(() => {
+    fetchNotices();
+  }, []);
 
   return (
     <div className="flex min-h-screen bg-slate-100">

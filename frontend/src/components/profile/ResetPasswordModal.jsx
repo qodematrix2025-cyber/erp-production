@@ -45,7 +45,7 @@ const ResetPasswordModal = ({ isOpen, onClose, userId, userName }) => {
     try {
       setLoading(true);
 
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const { data } = await axios.put(
         `/api/auth/reset-password/${userId}`,

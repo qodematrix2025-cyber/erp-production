@@ -8,13 +8,9 @@ import ModulePageHeader from "../components/layout/ModulePageHeader";
 const ParentReportCard = () => {
   const [report, setReport] = useState(null);
 
-  useEffect(() => {
-    fetchReportCard();
-  }, []);
-
-  const fetchReportCard = async () => {
+  async function fetchReportCard() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
       const res = await axios.get("/api/parents/report-card", {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -25,6 +21,12 @@ const ParentReportCard = () => {
       console.log(error);
     }
   };
+
+  
+
+useEffect(() => {
+    fetchReportCard();
+  }, []);
 
   return (
     <div className="flex min-h-screen bg-slate-100">

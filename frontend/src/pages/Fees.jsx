@@ -1,7 +1,7 @@
 import {useEffect, useState} from "react";
 import { useNotification } from "../components/layout/NotificationProvider";
 import axios from "axios";
-import { BarChart3, CreditCard, DollarSign, Wallet } from "lucide-react";
+import { BarChart3, BookOpen, CreditCard, DollarSign, Wallet } from "lucide-react";
 import Sidebar from "../components/layout/Sidebar";
 import Navbar from "../components/layout/Navbar";
 import ModulePageHeader from "../components/layout/ModulePageHeader";
@@ -11,11 +11,19 @@ const Fees = () => {
   const { showToast, confirmAction } = useNotification();
   const [classes, setClasses] = useState([]);
   const [classId, setClassId] = useState("");
-  const [amount, setAmount] = useState("");
   const [status, setStatus] = useState("unpaid");
   const [dueDate, setDueDate] = useState("");
   const [month, setMonth] = useState("");
   const [year, setYear] = useState(new Date().getFullYear());
+  const [loading, setLoading] = useState(false);
+  const [loadingFees, setLoadingFees] = useState(false);
+  const selectedClass = classes.find((item) => item._id === classId);
+  const selectedClassMonths = Number(selectedClass?.feeMonths || 10);
+  const calculatedAmount = (
+    (Number(selectedClass?.annualFee || 0) +
+      Number(selectedClass?.annualTransportFee || 0)) /
+    selectedClassMonths
+  ).toFixed(2);
 
   const months = [
     "January",
@@ -38,9 +46,9 @@ const Fees = () => {
     years.push(i);
   }
 
-  const fetchClasses = async () => {
+  async function fetchClasses() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const res = await axios.get("/api/classes/classes", {
         headers: {
@@ -54,9 +62,10 @@ const Fees = () => {
     }
   };
 
-  const fetchFees = async () => {
+  async function fetchFees() {
     try {
-      const token = localStorage.getItem("token");
+      setLoadingFees(true);
+      const token = sessionStorage.getItem("token");
 
       const res = await axios.get("/api/fees", {
         headers: {
@@ -64,11 +73,15 @@ const Fees = () => {
         },
       });
 
-      setFees(res.data.fees);
+      setFees(res.data.fees || []);
     } catch (error) {
-      console.log(error);
+      console.error("Error fetching fees:", error);
+      showToast("Failed to load fees. Please try again.", "error");
+      setFees([]);
+    } finally {
+      setLoadingFees(false);
     }
-  };
+  }
 
   useEffect(() => {
     fetchClasses();
@@ -90,15 +103,36 @@ const Fees = () => {
 
   const handleAddFee = async () => {
     try {
-      const token = localStorage.getItem("token");
+      // Validation
+      if (!classId.trim()) {
+        showToast("Please select a class", "error");
+        return;
+      }
+
+      if (!month.trim()) {
+        showToast("Please select a month", "error");
+        return;
+      }
+
+      if (!selectedClass || Number(calculatedAmount) <= 0) {
+        showToast("The selected class has no fee amount configured.", "error");
+        return;
+      }
+
+      if (!dueDate) {
+        showToast("Please set a due date", "error");
+        return;
+      }
+
+      setLoading(true);
+      const token = sessionStorage.getItem("token");
       const feeMonth = `${month} ${year}`;
 
-      const res = await axios.post(
+      const response = await axios.post(
         "/api/fees/add",
         {
           classId,
           feeMonth,
-          amount,
           dueDate,
           status,
         },
@@ -109,24 +143,31 @@ const Fees = () => {
         },
       );
 
-      showToast(res.data.message, "error");
-      fetchFees();
+      showToast(response.data.message, "success");
+      
+      // Reset form
       setClassId("");
       setMonth("");
       setYear(new Date().getFullYear());
-      setAmount("");
       setDueDate("");
       setStatus("unpaid");
+      
+      // Refresh fees list
+      fetchFees();
     } catch (error) {
-      showToast(error.response?.data?.message, "error");
+      const errorMessage = error.response?.data?.message || error.message || "Failed to create fee entry";
+      showToast(errorMessage, "error");
+      console.error("Error adding fee:", error);
+    } finally {
+      setLoading(false);
     }
   };
 
   const handleMarkPaid = async (feeId) => {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
-      await axios.put(
+      const response = await axios.put(
         `/api/fees/${feeId}/status`,
         {
           status: "paid",
@@ -138,9 +179,12 @@ const Fees = () => {
         },
       );
 
+      showToast(response.data.message || "Fee marked as paid successfully", "success");
       fetchFees();
     } catch (error) {
-      console.log(error);
+      const errorMessage = error.response?.data?.message || "Failed to mark fee as paid";
+      showToast(errorMessage, "error");
+      console.error("Error marking fee as paid:", error);
     }
   };
 
@@ -258,12 +302,15 @@ const Fees = () => {
               </div>
 
               <div className="mt-6 grid gap-4">
-                <label className="grid gap-2 text-sm font-medium text-slate-700">
-                  Class
+                <label className="grid gap-3 text-sm font-medium text-slate-700">
+                  <div className="flex items-center gap-2">
+                    <BookOpen size={16} className="text-cyan-600" />
+                    <span>Select Class</span>
+                  </div>
                   <select
                     value={classId}
                     onChange={(e) => setClassId(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition duration-200 focus:border-slate-300 focus:bg-white focus:ring-4 focus:ring-slate-200"
+                    className="w-full rounded-lg border-2 border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-700 outline-none transition duration-200 focus:border-cyan-400 focus:bg-white focus:ring-4 focus:ring-cyan-100"
                   >
                     <option value="">Select Class</option>
                     {classes.map((cls) => (
@@ -275,12 +322,15 @@ const Fees = () => {
                 </label>
 
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <label className="grid gap-2 text-sm font-medium text-slate-700">
-                    Fee Month
+                  <label className="grid gap-3 text-sm font-medium text-slate-700">
+                    <div className="flex items-center gap-2">
+                      <CreditCard size={16} className="text-cyan-600" />
+                      <span>Fee Month</span>
+                    </div>
                     <select
                       value={month}
                       onChange={(e) => setMonth(e.target.value)}
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition duration-200 focus:border-slate-300 focus:bg-white focus:ring-4 focus:ring-slate-200"
+                      className="w-full rounded-lg border-2 border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-700 outline-none transition duration-200 focus:border-cyan-400 focus:bg-white focus:ring-4 focus:ring-cyan-100"
                     >
                       <option value="">Select Month</option>
                       {months.map((m) => (
@@ -291,12 +341,15 @@ const Fees = () => {
                     </select>
                   </label>
 
-                  <label className="grid gap-2 text-sm font-medium text-slate-700">
-                    Year
+                  <label className="grid gap-3 text-sm font-medium text-slate-700">
+                    <div className="flex items-center gap-2">
+                      <span className="text-cyan-600">📅</span>
+                      <span>Year</span>
+                    </div>
                     <select
                       value={year}
                       onChange={(e) => setYear(e.target.value)}
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition duration-200 focus:border-slate-300 focus:bg-white focus:ring-4 focus:ring-slate-200"
+                      className="w-full rounded-lg border-2 border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-700 outline-none transition duration-200 focus:border-cyan-400 focus:bg-white focus:ring-4 focus:ring-cyan-100"
                     >
                       {years.map((y) => (
                         <option key={y} value={y}>
@@ -307,33 +360,42 @@ const Fees = () => {
                   </label>
                 </div>
 
-                <label className="grid gap-2 text-sm font-medium text-slate-700">
-                  Amount (₹)
+                <label className="grid gap-3 text-sm font-medium text-slate-700">
+                  <div className="flex items-center gap-2">
+                    <DollarSign size={16} className="text-cyan-600" />
+                    <span>Calculated Monthly Amount (₹)</span>
+                  </div>
                   <input
                     type="number"
-                    placeholder="Enter fee amount"
-                    value={amount}
-                    onChange={(e) => setAmount(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition duration-200 focus:border-slate-300 focus:bg-white focus:ring-4 focus:ring-slate-200"
+                    placeholder="Select a class"
+                    value={classId ? calculatedAmount : ""}
+                    readOnly
+                    className="w-full rounded-lg border-2 border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-700 outline-none transition duration-200 focus:border-cyan-400 focus:bg-white focus:ring-4 focus:ring-cyan-100"
                   />
                 </label>
 
-                <label className="grid gap-2 text-sm font-medium text-slate-700">
-                  Due Date
+                <label className="grid gap-3 text-sm font-medium text-slate-700">
+                  <div className="flex items-center gap-2">
+                    <span className="text-cyan-600">📅</span>
+                    <span>Due Date</span>
+                  </div>
                   <input
                     type="date"
                     value={dueDate}
                     onChange={(e) => setDueDate(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition duration-200 focus:border-slate-300 focus:bg-white focus:ring-4 focus:ring-slate-200"
+                    className="w-full rounded-lg border-2 border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-700 outline-none transition duration-200 focus:border-cyan-400 focus:bg-white focus:ring-4 focus:ring-cyan-100"
                   />
                 </label>
 
-                <label className="grid gap-2 text-sm font-medium text-slate-700">
-                  Status
+                <label className="grid gap-3 text-sm font-medium text-slate-700">
+                  <div className="flex items-center gap-2">
+                    <span className="text-cyan-600">✓</span>
+                    <span>Payment Status</span>
+                  </div>
                   <select
                     value={status}
                     onChange={(e) => setStatus(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition duration-200 focus:border-slate-300 focus:bg-white focus:ring-4 focus:ring-slate-200"
+                    className="w-full rounded-lg border-2 border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-700 outline-none transition duration-200 focus:border-cyan-400 focus:bg-white focus:ring-4 focus:ring-cyan-100"
                   >
                     <option value="unpaid">Unpaid</option>
                     <option value="paid">Paid</option>
@@ -342,9 +404,11 @@ const Fees = () => {
 
                 <button
                   onClick={handleAddFee}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-[0_12px_24px_-14px_rgba(15,23,42,0.8)] transition duration-200 hover:-translate-y-0.5 hover:bg-slate-800"
+                  disabled={loading}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-cyan-600 to-cyan-700 px-4 py-3 text-sm font-semibold text-white shadow-[0_12px_24px_-14px_rgba(6,182,212,0.6)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-14px_rgba(6,182,212,0.7)] disabled:bg-slate-400 disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:translate-y-0"
                 >
-                  Create Fee
+                  <CreditCard size={16} />
+                  {loading ? "Creating..." : "Create Fee Entry"}
                 </button>
               </div>
             </div>

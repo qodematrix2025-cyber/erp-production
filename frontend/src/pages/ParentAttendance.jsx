@@ -15,13 +15,9 @@ const ParentAttendance = () => {
     absent: 0,
   });
 
-  useEffect(() => {
-    fetchAttendance();
-  }, []);
-
-  const fetchAttendance = async () => {
+  async function fetchAttendance() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
       const res = await axios.get("/api/parents/attendance", {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -39,6 +35,12 @@ const ParentAttendance = () => {
       console.log(error);
     }
   };
+
+  
+
+useEffect(() => {
+    fetchAttendance();
+  }, []);
 
   return (
     <div className="flex min-h-screen bg-slate-100">
@@ -121,6 +123,8 @@ const ParentAttendance = () => {
                 <thead className="bg-slate-50 text-slate-600">
                   <tr>
                     <th className="px-4 py-3 font-semibold">Date</th>
+                    <th className="px-4 py-3 font-semibold">Student ID</th>
+                    <th className="px-4 py-3 font-semibold">Roll No.</th>
                     <th className="px-4 py-3 font-semibold">Subject</th>
                     <th className="px-4 py-3 font-semibold">Teacher</th>
                     <th className="px-4 py-3 font-semibold">Status</th>
@@ -131,6 +135,8 @@ const ParentAttendance = () => {
                     attendance.map((item) => (
                       <tr key={item._id} className="transition duration-200 hover:bg-slate-50/80">
                         <td className="px-4 py-3 text-slate-600">{new Date(item.date).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}</td>
+                        <td className="px-4 py-3 font-mono text-xs font-semibold text-indigo-700">{item.studentId?.studentUniqueId || "Pending"}</td>
+                        <td className="px-4 py-3 text-slate-600">{item.studentId?.rollNo || "Pending"}</td>
                         <td className="px-4 py-3 text-indigo-600 font-semibold">{item.subjectId?.subjectName}</td>
                         <td className="px-4 py-3 text-slate-600">{item.teacherId?.name}</td>
                         <td className="px-4 py-3">
@@ -142,7 +148,7 @@ const ParentAttendance = () => {
                     ))
                   ) : (
                     <tr>
-                      <td colSpan="4" className="px-4 py-10 text-center text-slate-500">No attendance records found</td>
+                      <td colSpan="6" className="px-4 py-10 text-center text-slate-500">No attendance records found</td>
                     </tr>
                   )}
                 </tbody>

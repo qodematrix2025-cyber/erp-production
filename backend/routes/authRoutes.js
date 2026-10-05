@@ -11,6 +11,7 @@ import {
   createParent,
   getAdmins,
   getTeachers,
+  updateTeacherSupervisors,
   getStudents,
   getParents,
   deleteTeacher,
@@ -22,13 +23,13 @@ import {
   deleteAdmin,
   updateAdmin,
   getStudentsByClass,
-  getStudentsForClassAssignment
+  getStudentsForClassAssignment,
 } from "../controllers/authController.js";
 import authMiddleware from "../middleware/authMiddleware.js";
 import authorizeRoles from "../middleware/roleMiddleware.js";
+import uploadStudentImage from "../middleware/uploadStudentImage.js";
 
 const router = express.Router();
-
 
 router.post("/setup", createSuperAdmin);
 
@@ -36,17 +37,13 @@ router.post("/login", loginUser);
 
 router.get("/me", authMiddleware, getMe);
 
-router.put(
-  "/change-password",
-  authMiddleware,
-  changePassword
-);
+router.put("/change-password", authMiddleware, changePassword);
 
 router.put(
   "/reset-password/:userId",
   authMiddleware,
   authorizeRoles("superAdmin", "admin"),
-  resetPassword
+  resetPassword,
 );
 
 router.get(
@@ -77,7 +74,8 @@ router.post(
 router.post(
   "/create-student",
   authMiddleware,
-  authorizeRoles("admin"),
+  authorizeRoles("admin", "teacher", "supervisor"),
+  uploadStudentImage.single("studentImage"),
   createStudent,
 );
 
@@ -92,25 +90,27 @@ router.get("/admins", authMiddleware, authorizeRoles("superAdmin"), getAdmins);
 
 router.get("/teachers", authMiddleware, authorizeRoles("admin"), getTeachers);
 
-router.get(
-  "/students",
+router.put(
+  "/teachers/supervisors",
   authMiddleware,
   authorizeRoles("admin"),
-  getStudents,
+  updateTeacherSupervisors,
 );
 
 router.get(
-  "/parents",
+  "/students",
   authMiddleware,
-  authorizeRoles("admin"),
-  getParents,
+  authorizeRoles("admin", "teacher", "supervisor"),
+  getStudents,
 );
+
+router.get("/parents", authMiddleware, authorizeRoles("admin"), getParents);
 
 router.delete(
   "/admin/:id",
   authMiddleware,
   authorizeRoles("superAdmin"),
-  deleteAdmin
+  deleteAdmin,
 );
 
 router.delete(
@@ -138,7 +138,7 @@ router.put(
   "/admin/:id",
   authMiddleware,
   authorizeRoles("superAdmin"),
-  updateAdmin
+  updateAdmin,
 );
 
 router.put(
@@ -166,14 +166,14 @@ router.get(
   "/students/class/:classId",
   authMiddleware,
   authorizeRoles("admin", "teacher"),
-  getStudentsByClass
+  getStudentsByClass,
 );
 
 router.get(
   "/students/class-assignment",
   authMiddleware,
-  authorizeRoles("admin"),
-  getStudentsForClassAssignment
+  authorizeRoles("admin", "teacher"),
+  getStudentsForClassAssignment,
 );
 
 export default router;

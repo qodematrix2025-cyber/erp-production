@@ -3,9 +3,11 @@ import {
   createClass,
   assignClassTeacher,
   assignStudentToClass,
+  getStudentsForRollAssignment,
+  assignRollNumbersToClass,
   getClasses,
   deleteClass,
-  updateClass
+  updateClass,
 } from "../controllers/classControllers.js";
 import authMiddleware from "../middleware/authMiddleware.js";
 import authorizeRoles from "../middleware/roleMiddleware.js";
@@ -29,30 +31,34 @@ router.put(
 
   authMiddleware,
 
-  authorizeRoles("admin"),
+  authorizeRoles("admin", "teacher"),
 
   assignStudentToClass,
+);
+
+router.get(
+  "/roll-numbers/:classId",
+  authMiddleware,
+  authorizeRoles("admin", "teacher"),
+  getStudentsForRollAssignment,
+);
+
+router.put(
+  "/assign-roll-numbers",
+  authMiddleware,
+  authorizeRoles("admin", "teacher"),
+  assignRollNumbersToClass,
 );
 
 router.get(
   "/classes",
   authMiddleware,
   authorizeRoles("admin", "teacher"),
-  getClasses
+  getClasses,
 );
 
-router.delete(
-  "/:id",
-  authMiddleware,
-  authorizeRoles("admin"),
-  deleteClass
-);
+router.delete("/:id", authMiddleware, authorizeRoles("admin"), deleteClass);
 
-router.put(
-  "/:id",
-  authMiddleware,
-  authorizeRoles("admin"),
-  updateClass
-);
+router.put("/:id", authMiddleware, authorizeRoles("admin"), updateClass);
 
 export default router;

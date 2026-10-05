@@ -4,6 +4,7 @@ import axios from "axios";
 import Sidebar from "../components/layout/Sidebar";
 import Navbar from "../components/layout/Navbar";
 import ModulePageHeader from "../components/layout/ModulePageHeader";
+import { formatStudentLabel } from "../utils/studentDisplay";
 import { ClipboardList } from "lucide-react";
 
 const ReportCard = () => {
@@ -14,9 +15,12 @@ const ReportCard = () => {
   const [classes, setClasses] = useState([]);
   const [selectedClass, setSelectedClass] = useState("");
 
-  const fetchStudents = async (classId) => {
+  const selectedStudent = students.find((student) => student._id === studentId);
+  const selectedClassDetails = classes.find((cls) => cls._id === selectedClass);
+
+  async function fetchStudents(classId) {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const res = await axios.get(
         `/api/auth/students/class/${classId}`,
@@ -33,9 +37,9 @@ const ReportCard = () => {
     }
   };
 
-  const fetchClasses = async () => {
+  async function fetchClasses() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const res = await axios.get("/api/classes/classes", {
         headers: {
@@ -54,7 +58,7 @@ const ReportCard = () => {
 
   const handleGetReportCard = async () => {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const res = await axios.get(
         `/api/marks/report-card/${studentId}`,
@@ -87,8 +91,18 @@ const ReportCard = () => {
             badgeLabel="Marks"
           />
 
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 md:p-6 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <section className="rounded-3xl border border-cyan-100 bg-white p-5 shadow-[0_24px_60px_-36px_rgba(14,116,144,0.3)] md:p-6">
+            <div className="mb-5 flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-100 text-cyan-700">
+                <ClipboardList size={18} />
+              </div>
+              <div>
+                <h2 className="text-lg font-bold text-slate-900">Build a report</h2>
+                <p className="text-sm text-slate-500">Choose a class and student to view academic performance.</p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
               {/* Class */}
 
               <select
@@ -98,7 +112,7 @@ const ReportCard = () => {
                   setStudentId("");
                   fetchStudents(e.target.value);
                 }}
-                className="rounded-xl border-slate-200 bg-slate-50 focus:ring-slate-200 border p-3"
+                className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm font-medium text-slate-700 outline-none transition focus:border-cyan-400 focus:bg-white focus:ring-4 focus:ring-cyan-100"
               >
                 <option value="">Select Class</option>
 
@@ -115,20 +129,21 @@ const ReportCard = () => {
                 value={studentId}
                 onChange={(e) => setStudentId(e.target.value)}
                 disabled={!selectedClass}
-                className="rounded-xl border-slate-200 bg-slate-50 focus:ring-slate-200 border p-3"
+                className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm font-medium text-slate-700 outline-none transition focus:border-cyan-400 focus:bg-white focus:ring-4 focus:ring-cyan-100 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <option value="">Select Student</option>
 
                 {students.map((student) => (
                   <option key={student._id} value={student._id}>
-                    {student.name}
+                    {formatStudentLabel(student)}
                   </option>
                 ))}
               </select>
 
               <button
                 onClick={handleGetReportCard}
-                className="bg-slate-900 hover:bg-slate-800 text-white rounded-xl px-6 py-3"
+                className="inline-flex items-center justify-center rounded-xl bg-linear-to-r from-cyan-600 to-indigo-600 px-6 py-3 text-sm font-bold text-white shadow-[0_14px_28px_-16px_rgba(8,145,178,0.8)] transition hover:-translate-y-0.5 hover:from-cyan-700 hover:to-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+                disabled={!studentId}
               >
                 Get Report Card
               </button>
@@ -136,41 +151,33 @@ const ReportCard = () => {
 
             {/* Report Card */}
             {report && (
-              <div className="rounded-2xl border border-slate-200 bg-white p-5 md:p-6 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)] overflow-hidden mt-6">
-                <div className="p-6 border-b">
-                  <h2 className="text-2xl font-semibold text-slate-900 text-center mb-8">
-                    Student Report Card
-                  </h2>
-
-                  <div className="flex justify-between items-start mb-6">
-                    {/* Left Side */}
-
+              <div className="mt-6 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
+                <div className="border-b border-cyan-100 bg-linear-to-r from-cyan-50 via-white to-indigo-50 p-5 md:p-6">
+                  <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
                     <div>
-                      <p className="mb-2">
-                        <span className="font-semibold">Student :</span>{" "}
-                        {report.studentName}
-                      </p>
-
-                      <p>
-                        <span className="font-semibold">Class :</span>{" "}
-                        {report.className} - {report.section}
-                      </p>
+                      <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-cyan-700">Academic record</p>
+                      <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">Student Report Card</h2>
                     </div>
+                    <div className="flex gap-3">
+                      <div className="rounded-xl border border-white bg-white/80 px-4 py-2 shadow-sm">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Grade</p>
+                        <p className="text-xl font-bold text-emerald-600">{report.grade || "-"}</p>
+                      </div>
+                      <div className="rounded-xl border border-white bg-white/80 px-4 py-2 shadow-sm">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Rank</p>
+                        <p className="text-xl font-bold text-indigo-600">#{report.rank || "-"}</p>
+                      </div>
+                    </div>
+                  </div>
 
-                    {/* Right Side */}
-
-                    <div className="text-right">
-                      <p className="mb-2">
-                        <span className="font-semibold">Rank :</span>{" "}
-                        {report.rank}
-                      </p>
-
-                      <p>
-                        <span className="font-semibold">Grade :</span>{" "}
-                        <span className="text-emerald-600 font-bold text-lg">
-                          {report.grade}
-                        </span>
-                      </p>
+                  <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                    <div className="rounded-xl border border-cyan-100 bg-white/80 px-4 py-3">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Student name</p>
+                      <p className="mt-1 text-base font-bold text-slate-900">{report.studentName || selectedStudent?.name || "Student details unavailable"}</p>
+                    </div>
+                    <div className="rounded-xl border border-indigo-100 bg-white/80 px-4 py-3">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Class & section</p>
+                      <p className="mt-1 text-base font-bold text-slate-900">{report.className || selectedClassDetails?.className || "Class details unavailable"}{(report.section || selectedClassDetails?.section) ? ` - ${report.section || selectedClassDetails.section}` : ""}</p>
                     </div>
                   </div>
                 </div>
@@ -214,8 +221,8 @@ const ReportCard = () => {
                     </tbody>
                   </table>
 
-                  <div className="border-t p-6">
-                    <h2 className="text-2xl font-semibold mb-6">
+                  <div className="border-t border-slate-200 p-6">
+                    <h2 className="mb-6 text-2xl font-bold text-slate-900">
                       Result Summary
                     </h2>
 

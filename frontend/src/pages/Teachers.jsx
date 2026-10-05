@@ -13,11 +13,16 @@ import Sidebar from "../components/layout/Sidebar";
 import Navbar from "../components/layout/Navbar";
 import ModulePageHeader from "../components/layout/ModulePageHeader";
 import ResetPasswordModal from "../components/profile/ResetPasswordModal";
+import { useNotification } from "../components/layout/NotificationProvider";
 
 const Teachers = () => {
+  const { showToast } = useNotification();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [phone, setPhone] = useState("");
+  const [address, setAddress] = useState("");
+  const [aadhaarNumber, setAadhaarNumber] = useState("");
   const [teachers, setTeachers] = useState([]);
   const [editingTeacherId, setEditingTeacherId] = useState(null);
   const [searchTeacher, setSearchTeacher] = useState("");
@@ -25,15 +30,33 @@ const Teachers = () => {
   const [selectedTeacher, setSelectedTeacher] = useState(null);
 
   const handleCreateTeacher = async () => {
-    try {
-      const token = localStorage.getItem("token");
+    if (!name.trim() || !email.trim() || !password.trim()) {
+      showToast("Please fill in teacher name, email, and password.", "error");
+      return;
+    }
 
-      await axios.post(
+    if (phone && !/^\d{10}$/.test(phone)) {
+      showToast("Teacher mobile number must be exactly 10 digits.", "error");
+      return;
+    }
+
+    if (aadhaarNumber && !/^\d{12}$/.test(aadhaarNumber)) {
+      showToast("Aadhaar number must be exactly 12 digits.", "error");
+      return;
+    }
+
+    try {
+      const token = sessionStorage.getItem("token");
+
+      const response = await axios.post(
         "/api/auth/create-teacher",
         {
-          name,
-          email,
+          name: name.trim(),
+          email: email.trim(),
           password,
+          phone,
+          address,
+          aadhaarNumber,
         },
         {
           headers: {
@@ -42,18 +65,23 @@ const Teachers = () => {
         },
       );
 
+      showToast(response.data?.message || "Teacher created successfully.");
       fetchTeachers();
       setName("");
       setEmail("");
       setPassword("");
+      setPhone("");
+      setAddress("");
+      setAadhaarNumber("");
     } catch (error) {
       console.log(error);
+      showToast(error.response?.data?.message || "Unable to create teacher.", "error");
     }
   };
 
-  const fetchTeachers = async () => {
+  async function fetchTeachers() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const response = await axios.get(
         "/api/auth/teachers",
@@ -74,17 +102,23 @@ const Teachers = () => {
     setEditingTeacherId(teacher._id);
     setName(teacher.name);
     setEmail(teacher.email);
+    setPhone(teacher.phone || "");
+    setAddress(teacher.address || "");
+    setAadhaarNumber(teacher.aadhaarNumber || "");
   };
 
   const handleUpdateTeacher = async () => {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       await axios.put(
         `/api/auth/teacher/${editingTeacherId}`,
         {
           name,
           email,
+          phone,
+          address,
+          aadhaarNumber,
         },
         {
           headers: {
@@ -98,6 +132,9 @@ const Teachers = () => {
       setName("");
       setEmail("");
       setPassword("");
+      setPhone("");
+      setAddress("");
+      setAadhaarNumber("");
     } catch (error) {
       console.log(error);
     }
@@ -105,7 +142,7 @@ const Teachers = () => {
 
   const handleDeleteTeacher = async (id) => {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       await axios.delete(`/api/auth/teacher/${id}`, {
         headers: {
@@ -197,6 +234,43 @@ const Teachers = () => {
                   />
                 </label>
 
+                <label className="grid gap-2 text-sm font-medium text-slate-700">
+                  Mobile Number
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={10}
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 outline-none transition duration-200 focus:border-slate-300 focus:bg-white focus:ring-4 focus:ring-slate-200"
+                    placeholder="Enter 10-digit mobile number"
+                  />
+                </label>
+
+                <label className="grid gap-2 text-sm font-medium text-slate-700">
+                  Address
+                  <textarea
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
+                    rows={2}
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 outline-none transition duration-200 focus:border-slate-300 focus:bg-white focus:ring-4 focus:ring-slate-200"
+                    placeholder="Enter teacher address"
+                  />
+                </label>
+
+                <label className="grid gap-2 text-sm font-medium text-slate-700">
+                  Aadhaar Number
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={12}
+                    value={aadhaarNumber}
+                    onChange={(e) => setAadhaarNumber(e.target.value.replace(/\D/g, ""))}
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 outline-none transition duration-200 focus:border-slate-300 focus:bg-white focus:ring-4 focus:ring-slate-200"
+                    placeholder="Enter 12-digit Aadhaar number"
+                  />
+                </label>
+
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
@@ -219,6 +293,9 @@ const Teachers = () => {
                         setName("");
                         setEmail("");
                         setPassword("");
+                        setPhone("");
+                        setAddress("");
+                        setAadhaarNumber("");
                       }}
                       className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:bg-slate-50"
                     >
@@ -270,6 +347,11 @@ const Teachers = () => {
                           {teacher.email}
                         </p>
                         <p className="text-sm text-slate-500">{teacher.role}</p>
+                        <div className="mt-2 grid gap-1 text-xs text-slate-600 sm:grid-cols-2">
+                          <span><strong>Mobile:</strong> {teacher.phone || "Not provided"}</span>
+                          <span><strong>Aadhaar:</strong> {teacher.aadhaarNumber || "Not provided"}</span>
+                          <span className="sm:col-span-2"><strong>Address:</strong> {teacher.address || "Not provided"}</span>
+                        </div>
                       </div>
 
                       <div className="flex flex-wrap gap-2">

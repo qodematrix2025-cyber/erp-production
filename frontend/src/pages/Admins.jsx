@@ -31,9 +31,9 @@ const Admins = () => {
   const [showResetModal, setShowResetModal] = useState(false);
   const [selectedAdmin, setSelectedAdmin] = useState(null);
 
-  const fetchSchools = async () => {
+  async function fetchSchools() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const response = await axios.get("/api/schools", {
         headers: {
@@ -47,9 +47,9 @@ const Admins = () => {
     }
   };
 
-  const fetchAdmins = async () => {
+  async function fetchAdmins() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const response = await axios.get(
         "/api/auth/admins",
@@ -73,7 +73,7 @@ const Admins = () => {
 
   const handleCreateAdmin = async () => {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const response = await axios.post(
         "/api/auth/create-admin",
@@ -110,7 +110,7 @@ const Admins = () => {
         "Are you sure you want to delete this Admin?",
       );
       if (!confirmed) return;
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       await axios.delete(`/api/auth/admin/${id}`, {
         headers: {
@@ -135,7 +135,7 @@ const Admins = () => {
 
   const handleUpdateAdmin = async () => {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       await axios.put(
         `/api/auth/admin/${editingAdminId}`,

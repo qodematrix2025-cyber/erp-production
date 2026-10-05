@@ -1,9 +1,10 @@
-﻿import { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import axios from "axios";
 import { BookOpenText, GraduationCap, Search, Wallet } from "lucide-react";
 import Sidebar from "../components/layout/Sidebar";
 import Navbar from "../components/layout/Navbar";
 import ModulePageHeader from "../components/layout/ModulePageHeader";
+import { formatStudentLabel } from "../utils/studentDisplay";
 
 const BookHistory = () => {
   const [history, setHistory] = useState([]);
@@ -15,9 +16,9 @@ const BookHistory = () => {
   const [selectedStudent, setSelectedStudent] = useState("");
   const [selectedStatus, setSelectedStatus] = useState("");
 
-  const fetchHistory = async () => {
+  async function fetchHistory() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const res = await axios.get(
         "/api/book-issues/history",
@@ -39,9 +40,9 @@ const BookHistory = () => {
     }
   };
 
-  const fetchClasses = async () => {
+  async function fetchClasses() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const res = await axios.get("/api/classes/classes", {
         headers: {
@@ -55,9 +56,9 @@ const BookHistory = () => {
     }
   };
 
-  const fetchStudents = async (classId) => {
+  async function fetchStudents(classId) {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const res = await axios.get(
         `/api/auth/students/class/${classId}`,
@@ -76,7 +77,7 @@ const BookHistory = () => {
 
   const markFinePaid = async (issueId) => {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       await axios.put(
         `/api/book-issues/fine-paid/${issueId}`,
@@ -162,7 +163,7 @@ const BookHistory = () => {
 
                 {students.map((student) => (
                   <option key={student._id} value={student._id}>
-                    {student.name}
+                    {formatStudentLabel(student)}
                   </option>
                 ))}
               </select>

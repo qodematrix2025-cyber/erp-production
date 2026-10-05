@@ -9,13 +9,9 @@ const ParentProfile = () => {
   const [child, setChild] = useState(null);
   const [relation, setRelation] = useState("");
 
-  useEffect(() => {
-    fetchChildProfile();
-  }, []);
-
-  const fetchChildProfile = async () => {
+  async function fetchChildProfile() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
       const res = await axios.get("/api/parents/my-child", {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -27,6 +23,12 @@ const ParentProfile = () => {
       console.log(error);
     }
   };
+
+  
+
+useEffect(() => {
+    fetchChildProfile();
+  }, []);
 
   return (
     <div className="flex min-h-screen bg-slate-100">

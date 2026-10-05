@@ -14,9 +14,9 @@ const AssignTeacher = () => {
   const [teacherId, setTeacherId] = useState("");
   const [filterClass, setFilterClass] = useState("");
 
-  const fetchClasses = async () => {
+  async function fetchClasses() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const response = await axios.get(
         "/api/classes/classes",
@@ -33,9 +33,9 @@ const AssignTeacher = () => {
     }
   };
 
-  const fetchTeachers = async () => {
+  async function fetchTeachers() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const response = await axios.get(
         "/api/auth/teachers",
@@ -54,7 +54,7 @@ const AssignTeacher = () => {
 
   const handleAssignTeacher = async () => {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const response = await axios.put(
         "/api/classes/assign-teacher",

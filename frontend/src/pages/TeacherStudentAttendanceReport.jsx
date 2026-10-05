@@ -5,6 +5,7 @@ import axios from "axios";
 import Sidebar from "../components/layout/Sidebar";
 import Navbar from "../components/layout/Navbar";
 import ModulePageHeader from "../components/layout/ModulePageHeader";
+import { formatStudentLabel } from "../utils/studentDisplay";
 
 const TeacherStudentAttendanceReport = () => {
   const [classes, setClasses] = useState([]);
@@ -14,9 +15,9 @@ const TeacherStudentAttendanceReport = () => {
   const [studentId, setStudentId] = useState("");
   const [report, setReport] = useState(null);
 
-  const fetchClasses = async () => {
+  async function fetchClasses() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
       const res = await axios.get(
         "/api/subjects/teacher-subjects",
         {
@@ -34,9 +35,9 @@ const TeacherStudentAttendanceReport = () => {
     }
   };
 
-  const fetchStudents = async (classId) => {
+  async function fetchStudents(classId) {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
       const res = await axios.get(
         `/api/auth/students/class/${classId}`,
         {
@@ -54,7 +55,7 @@ const TeacherStudentAttendanceReport = () => {
       if (!studentId) {
         return showToast("Please select a student", "error");
       }
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
       const res = await axios.get(
         `/api/attendance/student-subject-report/${studentId}`,
         {
@@ -124,7 +125,7 @@ const TeacherStudentAttendanceReport = () => {
                   <option value="">Select Student</option>
                   {students.map((student) => (
                     <option key={student._id} value={student._id}>
-                      {student.name}
+                      {formatStudentLabel(student)}
                     </option>
                   ))}
                 </select>

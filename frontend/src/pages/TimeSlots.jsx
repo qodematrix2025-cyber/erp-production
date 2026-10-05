@@ -23,14 +23,9 @@ const TimeSlots = () => {
 
   const [filterClass, setFilterClass] = useState("");
 
-  useEffect(() => {
-    fetchClasses();
-    fetchSlots();
-  }, []);
-
-  const fetchClasses = async () => {
+  async function fetchClasses() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const res = await axios.get("/api/classes/classes", {
         headers: {
@@ -44,9 +39,11 @@ const TimeSlots = () => {
     }
   };
 
-  const fetchSlots = async () => {
+  
+
+async function fetchSlots() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const res = await axios.get("/api/timetable-slots", {
         headers: {
@@ -60,9 +57,16 @@ const TimeSlots = () => {
     }
   };
 
+  
+
+useEffect(() => {
+    fetchClasses();
+    fetchSlots();
+  }, []);
+
   const handleCreateSlot = async () => {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       await axios.post(
         "/api/timetable-slots/create",
@@ -96,7 +100,7 @@ const TimeSlots = () => {
 
   const handleDeleteSlot = async (id) => {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const confirmed = await confirmAction("Confirm action", "Delete this time slot?");
       if (!confirmed) return;
@@ -133,7 +137,7 @@ const TimeSlots = () => {
 
   const handleUpdateSlot = async () => {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       await axios.put(
         `/api/timetable-slots/${editingId}`,
@@ -184,7 +188,7 @@ const TimeSlots = () => {
         return showToast("Please select a class", "error");
       }
 
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       await axios.post(
         "/api/timetable-slots/generate-default",

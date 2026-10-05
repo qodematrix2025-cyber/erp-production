@@ -5,6 +5,7 @@ import axios from "axios";
 import Sidebar from "../components/layout/Sidebar";
 import Navbar from "../components/layout/Navbar";
 import ModulePageHeader from "../components/layout/ModulePageHeader";
+import { formatStudentLabel } from "../utils/studentDisplay";
 
 const TeacherAttendance = () => {
   const [subjectId, setSubjectId] = useState("");
@@ -14,6 +15,8 @@ const TeacherAttendance = () => {
   const [filteredSubjects, setFilteredSubjects] = useState([]);
   const [students, setStudents] = useState([]);
   const [subjects, setSubjects] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
   const classes = [
     ...new Map(
@@ -21,9 +24,9 @@ const TeacherAttendance = () => {
     ).values(),
   ];
 
-  const fetchSubjects = async () => {
+  async function fetchSubjects() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
       const res = await axios.get(
         "/api/subjects/teacher-subjects",
         {
@@ -32,17 +35,16 @@ const TeacherAttendance = () => {
       );
       setSubjects(res.data.subjects);
     } catch (error) {
-      console.log(error);
+      showToast(error.response?.data?.message || "Unable to load your subjects.", "error");
     }
   };
 
-  useEffect(() => {
-    fetchSubjects();
-  }, []);
+  async function fetchStudentsByClass(classId) {
+    if (!classId) return;
 
-  const fetchStudentsByClass = async (classId) => {
     try {
-      const token = localStorage.getItem("token");
+      setIsLoading(true);
+      const token = sessionStorage.getItem("token");
       const res = await axios.get(
         `/api/auth/students/class/${classId}`,
         {
@@ -57,13 +59,29 @@ const TeacherAttendance = () => {
         })),
       );
     } catch (error) {
-      console.log(error);
+      setStudents([]);
+      setAttendance([]);
+      showToast(error.response?.data?.message || "Unable to load students.", "error");
+    } finally {
+      setIsLoading(false);
     }
   };
 
+  
+
+useEffect(() => {
+    fetchSubjects();
+  }, []);
+
   const handleMarkAttendance = async () => {
+    if (!classId || !subjectId || attendance.length !== students.length) {
+      showToast("Select a subject and mark attendance for every student.", "error");
+      return;
+    }
+
     try {
-      const token = localStorage.getItem("token");
+      setIsSaving(true);
+      const token = sessionStorage.getItem("token");
       await axios.post(
         "/api/attendance/mark",
         { classId, subjectId, attendance },
@@ -75,6 +93,8 @@ const TeacherAttendance = () => {
     } catch (error) {
       console.log(error);
       showToast(error.response?.data?.message, "error");
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -144,75 +164,109 @@ const TeacherAttendance = () => {
               </div>
             </div>
 
-            {students.length > 0 && (
-              <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-                  <p className="text-sm text-slate-600">
-                    Total students in selected class
-                  </p>
-                  <p className="text-lg font-semibold text-slate-900">
-                    {students.length}
-                  </p>
-                </div>
-              </div>
-            )}
+            {isLoading && <p className="mt-6 text-sm text-slate-500">Loading students...</p>}
 
-            {students.length > 0 && (
-              <div className="mt-6 overflow-x-auto rounded-2xl border border-slate-200 bg-white">
-                <table className="min-w-full text-left text-sm">
-                  <thead className="bg-slate-50 text-slate-700">
-                    <tr>
-                      <th className="border px-4 py-3 text-left">Student</th>
-                      <th className="border px-4 py-3 text-center">Present</th>
-                      <th className="border px-4 py-3 text-center">Absent</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-200">
-                    {students.map((student, index) => (
-                      <tr key={student._id} className="hover:bg-slate-50">
-                        <td className="border px-4 py-3">{student.name}</td>
-                        <td className="border px-4 py-3 text-center">
-                          <input
-                            type="radio"
-                            name={student._id}
-                            checked={attendance[index]?.status === "present"}
-                            onChange={() => {
-                              const updated = [...attendance];
-                              updated[index].status = "present";
-                              setAttendance(updated);
-                            }}
-                          />
-                        </td>
-                        <td className="border px-4 py-3 text-center">
-                          <input
-                            type="radio"
-                            name={student._id}
-                            checked={attendance[index]?.status === "absent"}
-                            onChange={() => {
-                              const updated = [...attendance];
-                              updated[index].status = "absent";
-                              setAttendance(updated);
-                            }}
-                          />
-                        </td>
+            {!isLoading && students.length > 0 && (
+              <div className="mt-6 space-y-4">
+                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                  <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                    <div>
+                      <p className="text-sm font-semibold text-slate-700">Attendance roster</p>
+                      <p className="text-sm text-slate-500">
+                        Select attendance status for each student before saving.
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap gap-3 text-sm text-slate-600">
+                      <span className="rounded-full bg-white px-3 py-1 shadow-sm">
+                        Total: {students.length}
+                      </span>
+                      <span className="rounded-full bg-emerald-100 px-3 py-1 text-emerald-700">
+                        Present: {attendance.filter((item) => item.status === "present").length}
+                      </span>
+                      <span className="rounded-full bg-rose-100 px-3 py-1 text-rose-700">
+                        Absent: {attendance.filter((item) => item.status === "absent").length}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+                  <table className="min-w-full text-left text-sm">
+                    <thead className="bg-slate-50 text-slate-700">
+                      <tr>
+                        <th className="border px-4 py-3 text-left">Student</th>
+                        <th className="border px-4 py-3 text-left">Student ID</th>
+                        <th className="border px-4 py-3 text-left">Roll No.</th>
+                        <th className="border px-4 py-3 text-center">Present</th>
+                        <th className="border px-4 py-3 text-center">Absent</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200">
+                      {students.map((student, index) => {
+                        const status = attendance[index]?.status || "present";
+                        return (
+                          <tr key={student._id} className="hover:bg-slate-50">
+                            <td className="border px-4 py-3">
+                              <span className="font-semibold text-slate-800">{student.name}</span>
+                            </td>
+                            <td className="border px-4 py-3 font-mono text-xs font-semibold text-indigo-700">
+                              {student.studentUniqueId || "Pending"}
+                            </td>
+                            <td className="border px-4 py-3 text-slate-600">
+                              {student.rollNo || "Pending"}
+                            </td>
+                            <td className="border px-4 py-3 text-center">
+                              <label className={`inline-flex cursor-pointer items-center justify-center rounded-full px-3 py-2 transition ${status === "present" ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>
+                                <input
+                                  type="radio"
+                                  name={student._id}
+                                  checked={status === "present"}
+                                  onChange={() => {
+                                    const updated = [...attendance];
+                                    updated[index].status = "present";
+                                    setAttendance(updated);
+                                  }}
+                                  className="sr-only"
+                                />
+                                Present
+                              </label>
+                            </td>
+                            <td className="border px-4 py-3 text-center">
+                              <label className={`inline-flex cursor-pointer items-center justify-center rounded-full px-3 py-2 transition ${status === "absent" ? "bg-rose-100 text-rose-700" : "bg-slate-100 text-slate-600"}`}>
+                                <input
+                                  type="radio"
+                                  name={student._id}
+                                  checked={status === "absent"}
+                                  onChange={() => {
+                                    const updated = [...attendance];
+                                    updated[index].status = "absent";
+                                    setAttendance(updated);
+                                  }}
+                                  className="sr-only"
+                                />
+                                Absent
+                              </label>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             )}
 
             <div className="mt-6 text-right">
               <button
                 onClick={handleMarkAttendance}
-                disabled={!classId || !subjectId || students.length === 0}
+                disabled={isSaving || !classId || !subjectId || students.length === 0}
                 className={`inline-flex items-center justify-center rounded-xl px-6 py-3 text-sm font-semibold text-white transition ${
-                  !classId || !subjectId || students.length === 0
+                  isSaving || !classId || !subjectId || students.length === 0
                     ? "bg-slate-300 cursor-not-allowed"
                     : "bg-slate-900 hover:bg-slate-800"
                 }`}
               >
-                Save Attendance
+                {isSaving ? "Saving..." : "Save Attendance"}
               </button>
             </div>
           </section>

@@ -4,7 +4,7 @@ const ToastNotification = ({ toast, onClose }) => {
   if (!toast) return null;
 
   return (
-    <div className="fixed right-4 top-4 z-[60] max-w-sm rounded-2xl border border-slate-200 bg-white p-3 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
+    <div className="fixed right-4 top-4 z-[200] max-w-sm rounded-2xl border border-slate-200 bg-white p-3 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
       <div className="flex items-start gap-3">
         <div
           className={`flex h-9 w-9 items-center justify-center rounded-xl ${

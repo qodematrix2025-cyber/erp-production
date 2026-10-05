@@ -1,8 +1,46 @@
 import User from "../models/user.js";
+import Class from "../models/class.js";
+import School from "../models/school.js";
 import bcrypt, { hashSync } from "bcryptjs";
 import jwt from "jsonwebtoken";
+import { isValidPhoneNumber } from "../utils/phoneValidation.js";
+import { calculateFeeSummary } from "../utils/feeCalculation.js";
 
+const getNextRollNumber = async (schoolId) => {
+  const latestStudent = await User.findOne({
+    role: "student",
+    schoolId,
+  })
+    .sort({ rollNo: -1 })
+    .select("rollNo");
 
+  return latestStudent?.rollNo ? latestStudent.rollNo + 1 : 1;
+};
+
+const generateStudentUniqueId = async (schoolId) => {
+  const school = await School.findByIdAndUpdate(
+    schoolId,
+    { $inc: { studentIdSequence: 1 } },
+    { new: true, projection: { schoolName: 1, studentIdSequence: 1 } },
+  );
+
+  if (!school) {
+    throw new Error("School not found while generating student ID");
+  }
+
+  const prefix = school.schoolName
+    .replace(/[^a-zA-Z]/g, "")
+    .slice(0, 3)
+    .toUpperCase();
+
+  if (prefix.length < 3) {
+    throw new Error(
+      "School name must contain at least 3 letters to generate student ID",
+    );
+  }
+
+  return `${prefix}${String(school.studentIdSequence).padStart(4, "0")}`;
+};
 
 export const createSuperAdmin = async (req, res) => {
   try {
@@ -44,15 +82,20 @@ export const loginUser = async (req, res) => {
     const { email, password } = req.body;
 
     // Check user exists
-    const user = await User.findOne({ email });
-console.log("Email received:", email);
+    const user = await User.findOne({
+      $or: [
+        { email: email?.trim().toLowerCase() },
+        { fatherEmail: email?.trim().toLowerCase() },
+        { motherEmail: email?.trim().toLowerCase() },
+        { studentUniqueId: email?.trim().toUpperCase() },
+      ],
+    });
     if (!user) {
       return res.status(404).json({
         message: "User not found",
       });
     }
 
-    
     // Compare password
     const isMatch = await bcrypt.compare(password, user.password);
 
@@ -68,6 +111,7 @@ console.log("Email received:", email);
         id: user._id,
         role: user.role,
         schoolId: user.schoolId,
+        isSupervisor: user.role === "teacher" && user.isSupervisor === true,
       },
 
       process.env.JWT_SECRET,
@@ -84,6 +128,9 @@ console.log("Email received:", email);
         id: user._id,
         name: user.name,
         role: user.role,
+        email: user.email,
+        studentUniqueId: user.studentUniqueId,
+        isSupervisor: user.role === "teacher" && user.isSupervisor === true,
       },
     });
   } catch (error) {
@@ -266,10 +313,36 @@ export const createAdmin = async (req, res) => {
 
 export const createTeacher = async (req, res) => {
   try {
-    const { name, email, password } = req.body;
+    const { name, email, password, phone, address, aadhaarNumber } = req.body;
+
+    if (!name?.trim() || !email?.trim() || !password?.trim()) {
+      return res.status(400).json({
+        message: "Name, email, and password are required.",
+      });
+    }
+
+    if (!req.user?.schoolId) {
+      return res.status(400).json({
+        message: "Admin school information is missing. Please log in again.",
+      });
+    }
+
+    if (phone && !isValidPhoneNumber(phone)) {
+      return res.status(400).json({
+        message: "Teacher mobile number must be exactly 10 digits.",
+      });
+    }
+
+    if (aadhaarNumber && !/^\d{12}$/.test(aadhaarNumber)) {
+      return res.status(400).json({
+        message: "Aadhaar number must be exactly 12 digits.",
+      });
+    }
 
     // check existing teacher
-    const existingTeacher = await User.findOne({ email });
+    const existingTeacher = await User.findOne({
+      email: email.trim().toLowerCase(),
+    });
 
     if (existingTeacher) {
       return res.status(400).json({
@@ -282,11 +355,14 @@ export const createTeacher = async (req, res) => {
 
     // create teacher
     const teacher = await User.create({
-      name,
-      email,
+      name: name.trim(),
+      email: email.trim().toLowerCase(),
       password: hashedPassword,
       role: "teacher",
       schoolId: req.user.schoolId,
+      phone: phone || "",
+      address: address || "",
+      aadhaarNumber: aadhaarNumber || "",
     });
 
     res.status(201).json({
@@ -302,37 +378,218 @@ export const createTeacher = async (req, res) => {
 
 export const createStudent = async (req, res) => {
   try {
-    const { name, email, password } = req.body;
+    let {
+      name,
+      email,
+      password,
+      classId,
+      fatherName,
+      motherName,
+      fatherPhone,
+      motherPhone,
+      fatherEmail,
+      motherEmail,
+      dob,
+      gender,
+      phone,
+      address,
+      aadhaarNumber,
+      totalFee,
+      transportFee,
+      feePaid,
+      feeConcession,
+      feeMonths,
+    } = req.body;
 
-    // check existing student
-    const existingStudent = await User.findOne({ email });
+    // Fee values are accepted through the same create-student API shape and stored on the user model.
+    // The photo remains supported by the multipart upload middleware so the saved record can carry a studentImage path.
+    const studentImage = req.file
+      ? `/uploads/students/${req.file.filename}`
+      : "";
 
-    if (existingStudent) {
+    if (
+      !name?.trim() ||
+      !fatherName?.trim() ||
+      !motherName?.trim() ||
+      !dob ||
+      !classId
+    ) {
       return res.status(400).json({
-        message: "Student already exists",
+        message: "Name, parent names, date of birth, and class are required.",
       });
     }
 
-    // Hashed password
-    const hashedPassword = await bcrypt.hash(password, 10);
+    if (!isValidPhoneNumber(phone)) {
+      return res.status(400).json({
+        message: "Phone number must be exactly 10 digits.",
+      });
+    }
+
+    if (fatherPhone && !isValidPhoneNumber(fatherPhone)) {
+      return res
+        .status(400)
+        .json({ message: "Father mobile number must be exactly 10 digits." });
+    }
+
+    if (motherPhone && !isValidPhoneNumber(motherPhone)) {
+      return res
+        .status(400)
+        .json({ message: "Mother mobile number must be exactly 10 digits." });
+    }
+
+    if (aadhaarNumber && !/^\d{12}$/.test(aadhaarNumber)) {
+      return res.status(400).json({
+        message: "Aadhaar number must be exactly 12 digits.",
+      });
+    }
+
+    let assignedClass = null;
+
+    if (classId) {
+      assignedClass = await Class.findOne({
+        _id: classId,
+        schoolId: req.user.schoolId,
+      });
+
+      if (!assignedClass) {
+        return res.status(404).json({
+          message: "Class not found",
+        });
+      }
+    }
+
+    const requestedFeeMonths = Number(feeMonths);
+    const feeSummary = calculateFeeSummary({
+      tuitionFee: assignedClass.annualFee,
+      transportFee: assignedClass.annualTransportFee,
+      concession: feeConcession,
+      paid: feePaid,
+      months:
+        requestedFeeMonths >= 1 && requestedFeeMonths <= 12
+          ? requestedFeeMonths
+          : assignedClass.feeMonths,
+    });
+
+    if (Number(feeConcession) < 0 || feeSummary.feeConcession > feeSummary.totalFee) {
+      return res.status(400).json({
+        message: "Fee concession must be between 0 and the total fee.",
+      });
+    }
+
+    if (Number(feePaid) < 0 || Number(feePaid) > feeSummary.payableFee) {
+      return res.status(400).json({
+        message: "Fee paid must be between 0 and the payable fee.",
+      });
+    }
+
+    if (req.user.role === "teacher" && req.user.isSupervisor !== true) {
+      if (!classId) {
+        return res.status(400).json({
+          message: "Class is required when teacher creates a student.",
+        });
+      }
+
+      if (
+        !assignedClass.classTeacher ||
+        assignedClass.classTeacher.toString() !== req.user.id
+      ) {
+        return res.status(403).json({
+          message: "You can only create students for your own class.",
+        });
+      }
+    }
+
+    const studentUniqueId = await generateStudentUniqueId(req.user.schoolId);
+    const loginId = studentUniqueId;
+    const loginEmail =
+      email?.trim().toLowerCase() ||
+      `${studentUniqueId.toLowerCase()}@student.local`;
+    const generatedPassword =
+      password?.trim() || `${studentUniqueId}@${new Date().getFullYear()}`;
+
+    const existingStudent = await User.findOne({ email: loginEmail });
+    if (existingStudent) {
+      return res.status(400).json({ message: "Student email already exists" });
+    }
+
+    const hashedPassword = await bcrypt.hash(generatedPassword, 10);
 
     // create student
     const student = await User.create({
       name,
-      email,
+      email: loginEmail,
       password: hashedPassword,
       role: "student",
       schoolId: req.user.schoolId,
+      classId: assignedClass ? assignedClass._id : undefined,
+      fatherName,
+      motherName,
+      fatherPhone: fatherPhone || "",
+      motherPhone: motherPhone || "",
+      fatherEmail: fatherEmail?.trim().toLowerCase() || "",
+      motherEmail: motherEmail?.trim().toLowerCase() || "",
+      dob,
+      gender,
+      phone,
+      aadhaarNumber: aadhaarNumber || "",
+      studentUniqueId,
+      address,
+      totalFee: feeSummary.totalFee,
+      transportFee: Number(assignedClass.annualTransportFee) || 0,
+      feePaid: feeSummary.feePaid,
+      feeConcession: feeSummary.feeConcession,
+      feeMonths: feeSummary.feeMonths,
+      monthlyFee: feeSummary.monthlyFee,
+      studentImage,
     });
 
     res.status(201).json({
       message: "Student created successfully",
       student,
+      credentials: {
+        loginId,
+        password: generatedPassword,
+      },
     });
   } catch (error) {
     res.status(500).json({
       message: error.message,
     });
+  }
+};
+
+export const backfillStudentRollNumbers = async (req, res) => {
+  try {
+    const schools = await User.distinct("schoolId", { role: "student" });
+
+    let updatedCount = 0;
+
+    for (const schoolId of schools) {
+      if (!schoolId) continue;
+
+      const students = await User.find({
+        role: "student",
+        schoolId,
+      }).sort({ createdAt: 1, _id: 1 });
+
+      let nextRollNo = 1;
+
+      for (const student of students) {
+        if (student.rollNo == null || student.rollNo === "") {
+          student.rollNo = nextRollNo;
+          await student.save();
+          updatedCount += 1;
+        }
+        nextRollNo = Math.max(nextRollNo, Number(student.rollNo || 0) + 1);
+      }
+    }
+
+    res.status(200).json({
+      message: "Student roll numbers backfilled successfully",
+      updatedCount,
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
   }
 };
 
@@ -388,9 +645,51 @@ export const getTeachers = async (req, res) => {
     const teachers = await User.find({
       role: "teacher",
       schoolId: req.user.schoolId,
-    });
+    }).select("name email role phone address aadhaarNumber isSupervisor");
 
     res.status(200).json(teachers);
+  } catch (error) {
+    res.status(500).json({
+      message: error.message,
+    });
+  }
+};
+
+export const updateTeacherSupervisors = async (req, res) => {
+  try {
+    const { teacherIds } = req.body;
+
+    if (!Array.isArray(teacherIds)) {
+      return res.status(400).json({
+        message: "teacherIds must be an array.",
+      });
+    }
+
+    const schoolTeacherFilter = {
+      role: "teacher",
+      schoolId: req.user.schoolId,
+    };
+
+    await User.updateMany(schoolTeacherFilter, { isSupervisor: false });
+
+    if (teacherIds.length > 0) {
+      await User.updateMany(
+        {
+          ...schoolTeacherFilter,
+          _id: { $in: teacherIds },
+        },
+        { isSupervisor: true },
+      );
+    }
+
+    const teachers = await User.find(schoolTeacherFilter).select(
+      "name email role phone address aadhaarNumber isSupervisor",
+    );
+
+    res.status(200).json({
+      message: "Supervisor assignments updated successfully.",
+      teachers,
+    });
   } catch (error) {
     res.status(500).json({
       message: error.message,
@@ -403,8 +702,14 @@ export const getStudents = async (req, res) => {
     const students = await User.find({
       role: "student",
       schoolId: req.user.schoolId,
-      classId: { $ne: null }, // Only students assigned to a class
-    }).populate("classId", "className section");
+    }).populate({
+      path: "classId",
+      select: "className section classTeacher",
+      populate: {
+        path: "classTeacher",
+        select: "name phone",
+      },
+    });
 
     res.status(200).json(students);
   } catch (error) {
@@ -564,7 +869,19 @@ export const updateAdmin = async (req, res) => {
 
 export const updateTeacher = async (req, res) => {
   try {
-    const { name, email } = req.body;
+    const { name, email, phone, address, aadhaarNumber } = req.body;
+
+    if (phone && !isValidPhoneNumber(phone)) {
+      return res.status(400).json({
+        message: "Teacher mobile number must be exactly 10 digits.",
+      });
+    }
+
+    if (aadhaarNumber && !/^\d{12}$/.test(aadhaarNumber)) {
+      return res.status(400).json({
+        message: "Aadhaar number must be exactly 12 digits.",
+      });
+    }
 
     const teacher = await User.findOneAndUpdate(
       {
@@ -574,6 +891,9 @@ export const updateTeacher = async (req, res) => {
       {
         name,
         email,
+        phone: phone || "",
+        address: address || "",
+        aadhaarNumber: aadhaarNumber || "",
       },
       {
         new: true,
@@ -599,7 +919,13 @@ export const updateTeacher = async (req, res) => {
 
 export const updateStudent = async (req, res) => {
   try {
-    const { name, email } = req.body;
+    const { name, email, aadhaarNumber } = req.body;
+
+    if (aadhaarNumber && !/^\d{12}$/.test(aadhaarNumber)) {
+      return res.status(400).json({
+        message: "Aadhaar number must be exactly 12 digits.",
+      });
+    }
 
     const student = await User.findOne({
       _id: req.params.id,
@@ -615,6 +941,7 @@ export const updateStudent = async (req, res) => {
 
     student.name = name;
     student.email = email;
+    student.aadhaarNumber = aadhaarNumber || "";
 
     await student.save();
 

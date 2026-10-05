@@ -1,18 +1,43 @@
 import {useEffect, useState} from "react";
-import { CheckCircle2, CalendarDays } from "lucide-react";
+import { CheckCircle2, CalendarDays, MapPin } from "lucide-react";
 import { useNotification } from "../components/layout/NotificationProvider";
 import axios from "axios";
 import Sidebar from "../components/layout/Sidebar";
 import Navbar from "../components/layout/Navbar";
 import ModulePageHeader from "../components/layout/ModulePageHeader";
 
+const getCurrentLocation = () =>
+  new Promise((resolve, reject) => {
+    if (!navigator.geolocation) {
+      reject(new Error("Location is not supported by this browser."));
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) =>
+        resolve({
+          latitude: coords.latitude,
+          longitude: coords.longitude,
+          accuracy: coords.accuracy,
+        }),
+      () => reject(new Error("Please allow location access to continue.")),
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 },
+    );
+  });
+
+const locationLink = (location) =>
+  location
+    ? `https://www.google.com/maps?q=${location.latitude},${location.longitude}`
+    : null;
+
 const TeacherSelfAttendance = () => {
   const [attendance, setAttendance] = useState(null);
-  const { showToast, confirmAction } = useNotification();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { showToast } = useNotification();
 
-  const fetchTodayAttendance = async () => {
+  async function fetchTodayAttendance() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
       const res = await axios.get("/api/attendance/teacher/today", {
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -28,27 +53,39 @@ const TeacherSelfAttendance = () => {
 
   const handleCheckIn = async () => {
     try {
-      const token = localStorage.getItem("token");
-      const res = await axios.post("/api/attendance/teacher/check-in", {}, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      showToast(res.data.message, "error");
+      setIsSubmitting(true);
+      const location = await getCurrentLocation();
+      const token = sessionStorage.getItem("token");
+      const res = await axios.post(
+        "/api/attendance/teacher/check-in",
+        { location },
+        { headers: { Authorization: `Bearer ${token}` } },
+      );
+      showToast(res.data.message);
       fetchTodayAttendance();
     } catch (error) {
-      showToast(error.response?.data?.message, "error");
+      showToast(error.response?.data?.message || error.message, "error");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   const handleCheckOut = async () => {
     try {
-      const token = localStorage.getItem("token");
-      const res = await axios.put("/api/attendance/teacher/check-out", {}, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      showToast(res.data.message, "error");
+      setIsSubmitting(true);
+      const location = await getCurrentLocation();
+      const token = sessionStorage.getItem("token");
+      const res = await axios.put(
+        "/api/attendance/teacher/check-out",
+        { location },
+        { headers: { Authorization: `Bearer ${token}` } },
+      );
+      showToast(res.data.message);
       fetchTodayAttendance();
     } catch (error) {
-      showToast(error.response?.data?.message, "error");
+      showToast(error.response?.data?.message || error.message, "error");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -90,6 +127,22 @@ const TeacherSelfAttendance = () => {
                   </p>
                 </div>
                 <div className="rounded-2xl bg-slate-50 p-4">
+                  <p className="text-sm uppercase tracking-[0.24em] text-slate-400">Check-in Location</p>
+                  {locationLink(attendance?.checkInLocation) ? (
+                    <a href={locationLink(attendance.checkInLocation)} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-2 text-sm font-semibold text-sky-700 hover:text-sky-900">
+                      <MapPin size={16} /> View on map
+                    </a>
+                  ) : <p className="mt-2 text-sm text-slate-500">Not recorded</p>}
+                </div>
+                <div className="rounded-2xl bg-slate-50 p-4">
+                  <p className="text-sm uppercase tracking-[0.24em] text-slate-400">Check-out Location</p>
+                  {locationLink(attendance?.checkOutLocation) ? (
+                    <a href={locationLink(attendance.checkOutLocation)} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-2 text-sm font-semibold text-sky-700 hover:text-sky-900">
+                      <MapPin size={16} /> View on map
+                    </a>
+                  ) : <p className="mt-2 text-sm text-slate-500">Not recorded</p>}
+                </div>
+                <div className="rounded-2xl bg-slate-50 p-4">
                   <p className="text-sm uppercase tracking-[0.24em] text-slate-400">Check In</p>
                   <p className="mt-2 text-2xl font-semibold text-slate-900">
                     {attendance?.checkIn ? new Date(attendance.checkIn).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "--"}
@@ -116,9 +169,10 @@ const TeacherSelfAttendance = () => {
                   <div className="flex justify-center">
                     <button
                       onClick={handleCheckIn}
-                      className="rounded-2xl bg-green-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-green-700"
+                      disabled={isSubmitting}
+                      className={`rounded-2xl bg-green-600 px-6 py-3 text-sm font-semibold text-white transition ${isSubmitting ? "cursor-not-allowed opacity-70" : "hover:bg-green-700"}`}
                     >
-                      Check In
+                      {isSubmitting ? "Checking In..." : "Check In"}
                     </button>
                   </div>
                 </>
@@ -131,9 +185,10 @@ const TeacherSelfAttendance = () => {
                   <div className="flex justify-center">
                     <button
                       onClick={handleCheckOut}
-                      className="rounded-2xl bg-rose-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-rose-700"
+                      disabled={isSubmitting}
+                      className={`rounded-2xl bg-rose-600 px-6 py-3 text-sm font-semibold text-white transition ${isSubmitting ? "cursor-not-allowed opacity-70" : "hover:bg-rose-700"}`}
                     >
-                      Check Out
+                      {isSubmitting ? "Checking Out..." : "Check Out"}
                     </button>
                   </div>
                 </>

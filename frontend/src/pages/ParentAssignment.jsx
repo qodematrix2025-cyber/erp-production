@@ -9,9 +9,9 @@ const ParentAssignment = () => {
   const [assignments, setAssignments] = useState([]);
   const [selectedSubmission, setSelectedSubmission] = useState(null);
 
-  const fetchAssignments = async () => {
+  async function fetchAssignments() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
       const res = await axios.get("/api/assignment-submissions/parent", {
         headers: {
           Authorization: `Bearer ${token}`,

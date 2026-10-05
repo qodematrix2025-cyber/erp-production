@@ -8,9 +8,9 @@ import ModulePageHeader from "../components/layout/ModulePageHeader";
 const MyReportCard = () => {
   const [report, setReport] = useState(null);
 
-  const fetchReport = async () => {
+  async function fetchReport() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const res = await axios.get(
         "/api/marks/my-report-card",

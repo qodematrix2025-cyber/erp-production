@@ -1,4 +1,4 @@
-﻿import { useNavigate, useParams, useLocation } from "react-router-dom";
+import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { useNotification } from "../components/layout/NotificationProvider";
 import {useEffect, useState} from "react";
 
@@ -17,9 +17,9 @@ const TeacherSubmissions = () => {
 
   const { state: assignment } = useLocation();
 
-  const fetchSubmissions = async () => {
+  async function fetchSubmissions() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const res = await axios.get(
         `/api/assignment-submissions/assignment/${assignmentId}`,
@@ -42,7 +42,7 @@ const TeacherSubmissions = () => {
 
   const handleReview = async (submissionId) => {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       await axios.put(
         `/api/assignment-submissions/review/${submissionId}`,

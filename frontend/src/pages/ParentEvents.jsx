@@ -8,13 +8,9 @@ import ModulePageHeader from "../components/layout/ModulePageHeader";
 const ParentEvents = () => {
   const [events, setEvents] = useState([]);
 
-  useEffect(() => {
-    fetchEvents();
-  }, []);
-
-  const fetchEvents = async () => {
+  async function fetchEvents() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
       const res = await axios.get("/api/events", {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -25,6 +21,12 @@ const ParentEvents = () => {
       console.log(error);
     }
   };
+
+  
+
+useEffect(() => {
+    fetchEvents();
+  }, []);
 
   return (
     <div className="flex min-h-screen bg-slate-100">

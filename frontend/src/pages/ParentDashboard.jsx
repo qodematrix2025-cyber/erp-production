@@ -8,15 +8,11 @@ import ModulePageHeader from "../components/layout/ModulePageHeader";
 
 const ParentDashboard = () => {
   const [dashboard, setDashboard] = useState({});
-  const user = JSON.parse(localStorage.getItem("user"));
+  const user = JSON.parse(sessionStorage.getItem("user") || "null") || {};
 
-  useEffect(() => {
-    fetchDashboard();
-  }, []);
-
-  const fetchDashboard = async () => {
+  async function fetchDashboard() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
       const res = await axios.get(
         "/api/dashboard/parent",
         {
@@ -30,6 +26,12 @@ const ParentDashboard = () => {
       console.log(error);
     }
   };
+
+  
+
+useEffect(() => {
+    fetchDashboard();
+  }, []);
 
   const cards = [
     { title: "Issued Books", count: dashboard.issuedBooks ?? 0 },

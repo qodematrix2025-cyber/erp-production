@@ -35,9 +35,123 @@ const userSchema = new mongoose.Schema(
       ref: "Class",
     },
 
+    fatherName: {
+      type: String,
+      default: "",
+    },
+
+    motherName: {
+      type: String,
+      default: "",
+    },
+
+    fatherPhone: {
+      type: String,
+      default: "",
+    },
+
+    motherPhone: {
+      type: String,
+      default: "",
+    },
+
+    fatherEmail: {
+      type: String,
+      default: "",
+      lowercase: true,
+    },
+
+    motherEmail: {
+      type: String,
+      default: "",
+      lowercase: true,
+    },
+
+    dob: {
+      type: Date,
+    },
+
+    gender: {
+      type: String,
+      enum: ["Male", "Female", "Other"],
+      default: "Male",
+    },
+
+    phone: {
+      type: String,
+      default: "",
+    },
+
+    aadhaarNumber: {
+      type: String,
+      default: "",
+    },
+
+    rollNo: {
+      type: Number,
+      default: null,
+    },
+
+    studentUniqueId: {
+      type: String,
+      unique: true,
+      sparse: true,
+      default: undefined,
+    },
+
+    address: {
+      type: String,
+      default: "",
+    },
+
+    totalFee: {
+      type: Number,
+      default: 0,
+    },
+
+    transportFee: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    feePaid: {
+      type: Number,
+      default: 0,
+    },
+
+    feeConcession: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    feeMonths: {
+      type: Number,
+      min: 1,
+      max: 12,
+      default: 10,
+    },
+
+    monthlyFee: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    studentImage: {
+      type: String,
+      default: "",
+    },
+
     isActive: {
       type: Boolean,
       default: true,
+    },
+
+    isSupervisor: {
+      type: Boolean,
+      default: false,
     },
   },
 

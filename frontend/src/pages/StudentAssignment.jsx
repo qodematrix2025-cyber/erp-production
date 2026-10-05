@@ -22,9 +22,9 @@ const StudentAssignment = () => {
   const [submittedAssignments, setSubmittedAssignments] = useState([]);
   const [selectedSubmission, setSelectedSubmission] = useState(null);
 
-  const fetchAssignments = async () => {
+  async function fetchAssignments() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
       const res = await axios.get(
         "/api/assignments/student",
         {
@@ -39,7 +39,26 @@ const StudentAssignment = () => {
     }
   };
 
-  useEffect(() => {
+  async function fetchMySubmissions() {
+    try {
+      const token = sessionStorage.getItem("token");
+      const res = await axios.get(
+        "/api/assignment-submissions/my-submissions",
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      );
+      setSubmittedAssignments(res.data.submissions);
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  
+
+useEffect(() => {
     fetchAssignments();
     fetchMySubmissions();
   }, []);
@@ -51,7 +70,7 @@ const StudentAssignment = () => {
       }
 
       setSubmitting(true);
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
       const formData = new FormData();
       formData.append("assignmentId", selectedAssignment._id);
       formData.append("submissionText", submissionText);
@@ -78,23 +97,6 @@ const StudentAssignment = () => {
       showToast(error.response?.data?.message || "Submission failed", "error");
     } finally {
       setSubmitting(false);
-    }
-  };
-
-  const fetchMySubmissions = async () => {
-    try {
-      const token = localStorage.getItem("token");
-      const res = await axios.get(
-        "/api/assignment-submissions/my-submissions",
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
-      );
-      setSubmittedAssignments(res.data.submissions);
-    } catch (error) {
-      console.log(error);
     }
   };
 

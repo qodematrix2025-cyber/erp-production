@@ -16,9 +16,9 @@ const Leaves = () => {
   const [leaves, setLeaves] = useState([]);
   const { showToast, confirmAction } = useNotification();
 
-  const fetchLeaves = async () => {
+  async function fetchLeaves() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const res = await axios.get("/api/leaves/all", {
         headers: {
@@ -42,7 +42,7 @@ const Leaves = () => {
       if (!confirmed) return;
 
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       await axios.put(
         `/api/leaves/approve/${leaveId}`,
@@ -67,7 +67,7 @@ const Leaves = () => {
       if (!confirmed) return;
 
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       await axios.put(
         `/api/leaves/reject/${leaveId}`,

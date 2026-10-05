@@ -140,6 +140,7 @@ export const getMyChildAttendance = async (req, res) => {
     const attendance = await Attendance.find({
       studentId: mapping.studentId,
     })
+      .populate("studentId", "name rollNo studentUniqueId")
       .populate("subjectId", "subjectName")
       .populate("teacherId", "name")
       .sort({ date: -1 });

@@ -25,8 +25,18 @@ const Schools = () => {
   const [isEditing, setIsEditing] = useState(false);
 
   const handleCreateSchool = async () => {
+    if (!schoolName.trim() || !address.trim() || !phone.trim() || !email.trim()) {
+      showToast("Please complete all required school fields.", "error");
+      return;
+    }
+
+    if (!/^\d{10}$/.test(phone)) {
+      showToast("Phone number must be exactly 10 digits.", "error");
+      return;
+    }
+
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       await axios.post(
         "/api/schools/create",
@@ -53,9 +63,9 @@ const Schools = () => {
     }
   };
 
-  const fetchSchools = async () => {
+  async function fetchSchools() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const response = await axios.get("/api/schools", {
         headers: {
@@ -63,7 +73,18 @@ const Schools = () => {
         },
       });
 
-      setSchools(response.data);
+      // Normalize API response to ensure `schools` is always an array.
+      const resp = response.data;
+      if (Array.isArray(resp)) {
+        setSchools(resp);
+      } else if (Array.isArray(resp?.schools)) {
+        setSchools(resp.schools);
+      } else if (Array.isArray(resp?.data)) {
+        setSchools(resp.data);
+      } else {
+        // Fallback: empty array to avoid runtime errors
+        setSchools([]);
+      }
     } catch (error) {
       console.log(error);
     }
@@ -80,7 +101,7 @@ const Schools = () => {
       );
       if (!confirmDelete) return;
 
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       await axios.delete(`/api/schools/${id}`, {
         headers: {
@@ -105,8 +126,18 @@ const Schools = () => {
   };
 
   const handleUpdateSchool = async () => {
+    if (!schoolName.trim() || !address.trim() || !phone.trim() || !email.trim()) {
+      showToast("Please complete all required school fields.", "error");
+      return;
+    }
+
+    if (!/^\d{10}$/.test(phone)) {
+      showToast("Phone number must be exactly 10 digits.", "error");
+      return;
+    }
+
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       await axios.put(
         `/api/schools/${editingSchoolId}`,
@@ -135,9 +166,10 @@ const Schools = () => {
     }
   };
 
-  const visibleSchools = schools.filter((school) =>
-    school.schoolName.toLowerCase().includes(searchSchool.toLowerCase()),
-  );
+  const visibleSchools = (Array.isArray(schools) ? schools : [])
+    .filter((school) =>
+      (school?.schoolName || "").toLowerCase().includes(searchSchool.toLowerCase()),
+    );
 
   return (
     <div className="flex min-h-screen bg-slate-100">
@@ -201,10 +233,12 @@ const Schools = () => {
                   Phone Number
                   <input
                     type="text"
+                    inputMode="numeric"
+                    maxLength={10}
                     value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
+                    onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
                     className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 outline-none transition duration-200 focus:border-slate-300 focus:bg-white focus:ring-4 focus:ring-slate-200"
-                    placeholder="Enter phone number"
+                    placeholder="Enter 10-digit phone number"
                   />
                 </label>
 

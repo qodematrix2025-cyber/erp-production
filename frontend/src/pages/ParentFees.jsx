@@ -1,22 +1,20 @@
 import {useEffect, useState} from "react";
 import axios from "axios";
-import { useNotification } from "../components/layout/NotificationProvider";
-import { CreditCard, Wallet, CheckCircle2, ShieldCheck } from "lucide-react";
+import { CreditCard, Wallet, CheckCircle2 } from "lucide-react";
 import Sidebar from "../components/layout/Sidebar";
 import Navbar from "../components/layout/Navbar";
 import ModulePageHeader from "../components/layout/ModulePageHeader";
 
 const ParentFees = () => {
   const [fees, setFees] = useState([]);
-  const { showToast, confirmAction } = useNotification();
   const [totalFees, setTotalFees] = useState(0);
   const [paidFees, setPaidFees] = useState(0);
   const [pendingFees, setPendingFees] = useState(0);
   const [paymentStatus, setPaymentStatus] = useState("");
 
-  const fetchFees = async () => {
+  async function fetchFees() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
       const res = await axios.get("/api/parents/fees", {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -29,21 +27,6 @@ const ParentFees = () => {
       setPaymentStatus(res.data.paymentStatus);
     } catch (error) {
       console.log(error);
-    }
-  };
-
-  const handlePayFees = async (feeId) => {
-    try {
-      const token = localStorage.getItem("token");
-      const res = await axios.put(`/api/fees/parent/pay/${feeId}`, {}, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-      showToast(res.data.message, "error");
-      fetchFees();
-    } catch (error) {
-      showToast(error.response?.data?.message, "error");
     }
   };
 
@@ -69,15 +52,15 @@ const ParentFees = () => {
           <section className="mt-6 grid gap-6 xl:grid-cols-4">
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
               <p className="text-xs uppercase tracking-[0.24em] text-slate-400">Total Fees</p>
-              <p className="mt-3 text-3xl font-semibold text-slate-900">?{totalFees}</p>
+              <p className="mt-3 text-3xl font-semibold text-slate-900">₹{totalFees}</p>
             </div>
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
               <p className="text-xs uppercase tracking-[0.24em] text-slate-400">Paid Fees</p>
-              <p className="mt-3 text-3xl font-semibold text-emerald-700">?{paidFees}</p>
+              <p className="mt-3 text-3xl font-semibold text-emerald-700">₹{paidFees}</p>
             </div>
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
               <p className="text-xs uppercase tracking-[0.24em] text-slate-400">Pending Fees</p>
-              <p className="mt-3 text-3xl font-semibold text-rose-600">?{pendingFees}</p>
+              <p className="mt-3 text-3xl font-semibold text-rose-600">₹{pendingFees}</p>
             </div>
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.5)]">
               <p className="text-xs uppercase tracking-[0.24em] text-slate-400">Payment Status</p>
@@ -105,7 +88,7 @@ const ParentFees = () => {
                   {fees.map((item) => (
                     <tr key={item._id} className="transition duration-200 hover:bg-slate-50/90">
                       <td className="px-4 py-3 text-slate-700">{item.feeMonth} {item.feeYear}</td>
-                      <td className="px-4 py-3 text-slate-700">?{item.amount}</td>
+                      <td className="px-4 py-3 text-slate-700">₹{item.amount}</td>
                       <td className="px-4 py-3 text-slate-600">{new Date(item.dueDate).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}</td>
                       <td className="px-4 py-3">
                         <span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${item.status === "paid" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>
@@ -115,10 +98,9 @@ const ParentFees = () => {
                       <td className="px-4 py-3 text-slate-600">{item.paymentDate ? new Date(item.paymentDate).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) : "-"}</td>
                       <td className="px-4 py-3">
                         {item.status === "unpaid" ? (
-                          <button onClick={() => handlePayFees(item._id)} className="inline-flex items-center gap-2 rounded-2xl bg-blue-600 px-3 py-2 text-xs font-semibold text-white transition duration-200 hover:bg-blue-700">
-                            <CreditCard size={14} />
-                            Pay Fees
-                          </button>
+                          <span className="inline-flex items-center rounded-2xl bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-500">
+                            Payment unavailable
+                          </span>
                         ) : (
                           <span className="inline-flex items-center gap-2 rounded-2xl bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700">
                             <CheckCircle2 size={14} />

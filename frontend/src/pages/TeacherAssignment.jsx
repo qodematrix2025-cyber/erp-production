@@ -21,9 +21,9 @@ const TeacherAssignment = () => {
   const [filteredSubjects, setFilteredSubjects] = useState([]);
   const navigate = useNavigate();
 
-  const fetchClasses = async () => {
+  async function fetchClasses() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
       const res = await axios.get("/api/classes/classes", {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -35,9 +35,9 @@ const TeacherAssignment = () => {
     }
   };
 
-  const fetchSubjects = async () => {
+  async function fetchSubjects() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
       const res = await axios.get(
         "/api/subjects/teacher-subjects",
         {
@@ -52,13 +52,13 @@ const TeacherAssignment = () => {
     }
   };
 
-  const fetchAssignments = async (selectedClassId) => {
+  async function fetchAssignments(selectedClassId) {
     try {
       if (!selectedClassId) {
         setAssignments([]);
         return;
       }
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
       const res = await axios.get(
         `/api/assignments/class/${selectedClassId}`,
         {
@@ -76,7 +76,7 @@ const TeacherAssignment = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
       const assignmentData = {
         title,
         description,
@@ -132,7 +132,7 @@ const TeacherAssignment = () => {
     const confirmed = await confirmAction("Confirm action", "Delete this assignment?");
       if (!confirmed) return;
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
       await axios.delete(`/api/assignments/${id}`, {
         headers: {
           Authorization: `Bearer ${token}`,

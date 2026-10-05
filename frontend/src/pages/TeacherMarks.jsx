@@ -5,6 +5,7 @@ import axios from "axios";
 import Sidebar from "../components/layout/Sidebar";
 import Navbar from "../components/layout/Navbar";
 import ModulePageHeader from "../components/layout/ModulePageHeader";
+import { formatStudentLabel } from "../utils/studentDisplay";
 
 const TeacherMarks = () => {
   const [students, setStudents] = useState([]);
@@ -22,9 +23,9 @@ const TeacherMarks = () => {
   const [filterExam, setFilterExam] = useState("");
   const [searchStudent, setSearchStudent] = useState("");
 
-  const fetchStudents = async (classId) => {
+  async function fetchStudents(classId) {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
       const res = await axios.get(
         `/api/auth/students/class/${classId}`,
         {
@@ -39,9 +40,9 @@ const TeacherMarks = () => {
     }
   };
 
-  const fetchSubjects = async () => {
+  async function fetchSubjects() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
       const res = await axios.get(
         "/api/subjects/teacher-subjects",
         {
@@ -56,9 +57,9 @@ const TeacherMarks = () => {
     }
   };
 
-  const fetchMarks = async () => {
+  async function fetchMarks() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
       const res = await axios.get(
         "/api/marks/teacher-marks",
         {
@@ -80,7 +81,7 @@ const TeacherMarks = () => {
 
   const handleAddMarks = async () => {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
       await axios.post(
         "/api/marks/add",
         {
@@ -114,7 +115,7 @@ const TeacherMarks = () => {
 
   const handleUpdateMarks = async () => {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
       await axios.put(
         `/api/marks/update/${editingId}`,
         {
@@ -154,7 +155,7 @@ const TeacherMarks = () => {
 
   const handleDelete = async (marksId) => {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
       await axios.delete(`/api/marks/delete/${marksId}`, {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -244,7 +245,7 @@ const TeacherMarks = () => {
                     </option>
                     {students.map((student) => (
                       <option key={student._id} value={student._id}>
-                        {student.name}
+                        {formatStudentLabel(student)}
                       </option>
                     ))}
                   </select>

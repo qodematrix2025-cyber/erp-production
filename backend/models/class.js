@@ -12,6 +12,25 @@ const classSchema = new mongoose.Schema(
       required: true,
     },
 
+    annualFee: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    annualTransportFee: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    feeMonths: {
+      type: Number,
+      min: 1,
+      max: 12,
+      default: 10,
+    },
+
     schoolId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "School",
@@ -30,6 +49,6 @@ const classSchema = new mongoose.Schema(
   },
 );
 
-const Class = mongoose.model("Class", classSchema)
+const Class = mongoose.model("Class", classSchema);
 
 export default Class;

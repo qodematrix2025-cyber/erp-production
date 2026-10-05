@@ -14,9 +14,9 @@ const TeacherAttendanceRecords = () => {
   const [selectedDate, setSelectedDate] = useState("");
   const [searched, setSearched] = useState(false);
 
-  const fetchAttendanceHistory = async () => {
+  async function fetchAttendanceHistory() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
       const res = await axios.get(
         "/api/attendance/teacher-records",
         {
@@ -31,7 +31,7 @@ const TeacherAttendanceRecords = () => {
 
   const searchAttendance = async () => {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
       const res = await axios.get(
         "/api/attendance/teacher-records",
         {
@@ -49,9 +49,9 @@ const TeacherAttendanceRecords = () => {
     }
   };
 
-  const fetchSubjects = async () => {
+  async function fetchSubjects() {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
       const res = await axios.get(
         "/api/subjects/teacher-subjects",
         {
@@ -224,6 +224,8 @@ const TeacherAttendanceRecords = () => {
               <thead className="bg-slate-50 text-left text-slate-700">
                 <tr>
                   <th className="border px-4 py-3">Student</th>
+                  <th className="border px-4 py-3">Student ID</th>
+                  <th className="border px-4 py-3">Roll No.</th>
                   {!isFiltered && <th className="border px-4 py-3">Subject</th>}
                   {!isFiltered && <th className="border px-4 py-3">Class</th>}
                   <th className="border px-4 py-3">Status</th>
@@ -238,6 +240,12 @@ const TeacherAttendanceRecords = () => {
                   >
                     <td className="border px-4 py-3">
                       {record.studentId?.name}
+                    </td>
+                    <td className="border px-4 py-3 font-mono text-xs font-semibold text-indigo-700">
+                      {record.studentId?.studentUniqueId || "Pending"}
+                    </td>
+                    <td className="border px-4 py-3">
+                      {record.studentId?.rollNo || "Pending"}
                     </td>
                     {!isFiltered && (
                       <td className="border px-4 py-3">
